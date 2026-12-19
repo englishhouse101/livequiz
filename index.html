@@ -189,7 +189,15 @@
           <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Gemini Only</span>
         </div>
         <div class="space-y-3">
-          <input id="geminiApiKeyInput" type="password" placeholder="Gemini API key (saved locally in browser)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none" />
+          <div class="flex gap-2">
+            <input id="geminiApiKeyInput" type="password" placeholder="Gemini API key (saved locally in browser)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none" />
+            <button id="toggleKeyBtn" type="button" class="shrink-0 px-3 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Show</button>
+          </div>
+          <select id="geminiModelSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+            <option value="gemini-3.8-flash" selected>Model: gemini-3.8-flash</option>
+            <option value="gemini-3.5-flash-lite">Model: gemini-3.5-flash-lite (faster)</option>
+            <option value="gemini-2.5-flash">Model: gemini-2.5-flash</option>
+          </select>
           <input id="aiTheme" type="text" value="Present Simple" placeholder="Topic (e.g. Present Simple, Volcanoes, C1 Inversion)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
           <div class="grid grid-cols-2 gap-3">
             <select id="aiLevel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
@@ -201,7 +209,7 @@
               <option value="C1">C1 Advanced</option>
               <option value="C2">C2 Proficient</option>
             </select>
-            <input id="aiCount" type="number" min="1" max="30" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            <input id="aiCount" type="number" min="1" max="30" value="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
           </div>
           <select id="aiMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
             <option value="mixed" selected>Mixed (All 4 Modes)</option>
@@ -335,7 +343,7 @@
         toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-pop ${colors[type] || colors.info}`;
         toast.textContent = message;
         container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3500);
+        setTimeout(() => toast.remove(), 4000);
       }
 
       function seededShuffle(items, seedStr) {
@@ -696,12 +704,17 @@
         if (status && statusText) status.textContent = statusText;
       }
 
+      function stripCodeFences(str) {
+        return String(str || '').trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+      }
+
       async function generateQuestions() {
         if (state.isGenerating) return;
         const topic = (el('aiTheme').value || 'English').trim();
         const level = el('aiLevel').value;
         const mode = el('aiMode').value;
-        const count = Math.max(1, Math.min(30, Number(el('aiCount').value) || 10));
+        const modelId = el('geminiModelSelect')?.value || 'gemini-3.8-flash';
+        const count = Math.max(1, Math.min(30, Number(el('aiCount').value) || 6));
         const keyInput = el('geminiApiKeyInput');
         const apiKey = (keyInput?.value || localStorage.getItem('eh101_gemini_key') || '').trim();
 
@@ -713,10 +726,10 @@
         }
         localStorage.setItem('eh101_gemini_key', apiKey);
 
-        setGeneratingUi(true, `Contacting Gemini for ${count} ${level} ${topic} questions...`);
+        setGeneratingUi(true, `Contacting ${modelId} for ${count} ${level} ${topic} questions...`);
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 25000);
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
         try {
           const prompt = [
             `Create exactly ${count} unique English House 101 live quiz questions.`,
@@ -727,7 +740,7 @@
             `For "mcq": include options (array of 4 strings) and correctIndex (0-3).`,
             `For "jumbled_word", "jumbled_sentence", "type_in": include targetAnswer (string).`
           ].join(' ');
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -738,9 +751,18 @@
             })
           });
           clearTimeout(timeoutId);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+          const rawText = await res.text();
+          if (!res.ok) {
+            let apiMsg = `HTTP ${res.status}`;
+            try {
+              const errJson = JSON.parse(rawText);
+              if (errJson?.error?.message) apiMsg += `: ${errJson.error.message}`;
+            } catch (_) {}
+            throw new Error(apiMsg);
+          }
+          const data = JSON.parse(rawText);
+          const modelText = stripCodeFences(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+          const parsed = JSON.parse(modelText);
           if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Empty response from Gemini');
 
           state.questions = parsed.slice(0, count).map((q) => ({
@@ -752,14 +774,49 @@
             timeLimit: null
           }));
           renderQuestionsList();
-          setGeneratingUi(false, `Done: ${state.questions.length} ${level} AI questions ready.`);
+          setGeneratingUi(false, `Done: ${state.questions.length} ${level} AI questions ready (${modelId}).`);
           showToast(`Generated ${state.questions.length} AI questions.`, 'success');
         } catch (err) {
           clearTimeout(timeoutId);
-          const reason = err.name === 'AbortError' ? 'timed out after 25s' : err.message;
-          setGeneratingUi(false, `Error: ${reason}. Check your API key or connection and try again.`);
+          const reason = err.name === 'AbortError' ? 'timed out after 45s' : err.message;
+          setGeneratingUi(false, `Error: ${reason}`);
           showToast(`AI failed: ${reason}`, 'warning');
         }
+      }
+
+      function parseBulkInputs() {
+        const qRaw = (el('bulkQuestionsInput')?.value || '').trim();
+        const aLines = (el('bulkAnswersInput')?.value || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (!qRaw) return [];
+        const qBlocks = state.bulkMode === 'mcq'
+          ? qRaw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
+          : qRaw.split(/\r?\n/).map((b) => b.trim()).filter(Boolean);
+        const pairCount = Math.min(qBlocks.length, aLines.length);
+        const items = [];
+        for (let i = 0; i < pairCount; i++) {
+          const ans = aLines[i];
+          if (state.bulkMode === 'mcq') {
+            const lines = qBlocks[i].split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+            const prompt = lines[0] || qBlocks[i];
+            const opts = lines.slice(1, 5).map((o) => o.replace(/^[A-Da-d][\).]\s*/, ''));
+            const letterIdx = ['A', 'B', 'C', 'D'].indexOf(ans.toUpperCase());
+            const correctIndex = letterIdx >= 0 ? letterIdx : Math.max(0, opts.findIndex((o) => normalizeText(o) === normalizeText(ans)));
+            items.push({ type: 'mcq', question: prompt, options: opts.length === 4 ? opts : ['A', 'B', 'C', 'D'], correctIndex, timeLimit: null });
+          } else {
+            items.push({ type: state.bulkMode, question: qBlocks[i], targetAnswer: ans, timeLimit: null });
+          }
+        }
+        return items;
+      }
+
+      function updateBulkBadge() {
+        const badge = el('bulkMatchBadge');
+        if (!badge) return;
+        const count = parseBulkInputs().length;
+        badge.textContent = `${count} paired`;
+        badge.className = count > 0
+          ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200';
       }
 
       function switchMode(mode, prefillCode = '') {
@@ -873,6 +930,57 @@
         if (val) localStorage.setItem('eh101_gemini_key', val);
         else localStorage.removeItem('eh101_gemini_key');
       });
+      el('toggleKeyBtn')?.addEventListener('click', () => {
+        const inp = el('geminiApiKeyInput');
+        if (!inp) return;
+        const nextType = inp.type === 'password' ? 'text' : 'password';
+        inp.type = nextType;
+        el('toggleKeyBtn').textContent = nextType === 'text' ? 'Hide' : 'Show';
+      });
+
+      el('bulkModeSelector')?.querySelectorAll('[data-bulk-mode]').forEach((btn) => {
+        btn.onclick = () => {
+          state.bulkMode = btn.dataset.bulkMode;
+          el('bulkModeSelector').querySelectorAll('[data-bulk-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+          updateBulkBadge();
+        };
+      });
+      el('bulkQuestionsInput')?.addEventListener('input', updateBulkBadge);
+      el('bulkAnswersInput')?.addEventListener('input', updateBulkBadge);
+      el('insertExampleBtn')?.addEventListener('click', () => {
+        if (state.bulkMode === 'mcq') {
+          el('bulkQuestionsInput').value = '[A2] She ___ to school yesterday.\nA) go\nB) went\nC) goes\nD) going';
+          el('bulkAnswersInput').value = 'B';
+        } else {
+          el('bulkQuestionsInput').value = '[A2] Type the past tense of "go":';
+          el('bulkAnswersInput').value = 'went';
+        }
+        updateBulkBadge();
+      });
+      el('pasteAppendBtn')?.addEventListener('click', () => {
+        const items = parseBulkInputs();
+        if (!items.length) return showToast('Paste matching questions and answers first.', 'warning');
+        state.questions = state.questions.concat(items);
+        renderQuestionsList();
+        showToast(`Appended ${items.length} questions.`, 'success');
+      });
+      el('pasteReplaceBtn')?.addEventListener('click', () => {
+        const items = parseBulkInputs();
+        if (!items.length) return showToast('Paste matching questions and answers first.', 'warning');
+        state.questions = items;
+        renderQuestionsList();
+        showToast(`Replaced with ${items.length} questions.`, 'success');
+      });
+
+      el('addDemoPlayerBtn')?.addEventListener('click', () => {
+        if (!state.roomCode) return showToast('Create a room first.', 'warning');
+        const names = ['Rina', 'Budi', 'Sari', 'Dimas', 'Nadia', 'Rizky'];
+        const id = 'demo_' + Math.random().toString(36).slice(2, 7);
+        const name = names[Object.keys(state.players).length % names.length] + ' (Demo)';
+        state.players[id] = { id, name, joinedAt: Date.now(), score: 0, streak: 0, totalResponseMs: 0, correctCount: 0, lastAward: 0, lastCorrect: false };
+        if (db) db.ref(`rooms/${state.roomCode}/players/${id}`).set(state.players[id]).catch(() => {});
+        renderHostPlayers(); renderStage(); broadcastRoomState();
+      });
 
       el('createRoomBtn').onclick = createRoom;
       el('copyLinkBtn').onclick = () => { if (state.roomCode) navigator.clipboard?.writeText(buildJoinUrl(state.roomCode)).catch(() => {}); };
@@ -889,7 +997,7 @@
       el('studentJoinBtn').onclick = studentJoinGame;
 
       const joinCode = new URLSearchParams(window.location.search).get('join');
-      renderQuestionsList(); renderHostPlayers(); renderStage();
+      renderQuestionsList(); renderHostPlayers(); renderStage(); updateBulkBadge();
       if (joinCode) switchMode('student', joinCode); else switchMode('host');
     })();
   </script>
