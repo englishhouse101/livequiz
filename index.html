@@ -96,7 +96,7 @@
           <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight tracking-tight">
             English House 101 <span class="text-warm-400 font-semibold">by Ahmad Dahlan (Alan)</span>
           </h1>
-          <p class="text-[11px] text-slate-300 leading-tight">Interactive Live Classroom Quiz &bull; GitHub Pages Ready</p>
+          <p class="text-[11px] text-slate-300 leading-tight">Interactive Live Classroom Quiz &bull; Max 10 pts / question</p>
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -340,10 +340,12 @@
         return [];
       }
 
+      // Max 10 points per question (5 base + up to 5 speed bonus)
       function calculateScore(isCorrect, elapsedMs, timeLimitSec) {
         if (!isCorrect) return 0;
         const totalMs = Math.max(1000, timeLimitSec * 1000);
-        return Math.round(500 + 500 * Math.max(0, 1 - elapsedMs / totalMs));
+        const speedRatio = Math.max(0, 1 - elapsedMs / totalMs);
+        return Math.min(10, Math.round(5 + 5 * speedRatio));
       }
 
       function evaluateAnswer(q, payload) {
@@ -647,15 +649,56 @@
             return;
           }
           const q = data.currentQuestion;
+          const qType = q.type || 'mcq';
           const sendAns = (answerPayload) => {
             state.hasAnsweredCurrent = true;
             const submittedAt = Date.now();
             if (db) db.ref(`rooms/${state.roomCode}/answers/${state.studentId}`).set({ answerPayload, submittedAt }).catch(() => {});
             area.innerHTML = `<h3 class="font-display font-extrabold text-xl text-navy-950">Answer Sent!</h3>`;
           };
-          if ((q.type || 'mcq') === 'mcq') {
+
+          if (qType === 'mcq') {
             area.innerHTML = `<div class="w-full"><h3 class="font-display font-bold text-base text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, i) => `<button data-ans="${i}" class="eh-answer-card btn-3d ${SHAPES[i].btnClass}">${SHAPES[i].symbol} ${escapeHtml(opt)}</button>`).join('')}</div></div>`;
             area.querySelectorAll('[data-ans]').forEach((btn) => { btn.onclick = () => sendAns({ optionIndex: Number(btn.dataset.ans) }); });
+          } else if (qType === 'jumbled_word' || qType === 'jumbled_sentence') {
+            const isWord = qType === 'jumbled_word';
+            const tiles = Array.isArray(q.tiles) ? q.tiles : [];
+            const selectedIndices = [];
+            const renderTiles = () => {
+              const builtAnswer = isWord
+                ? selectedIndices.map((i) => tiles[i].value).join('')
+                : selectedIndices.map((i) => tiles[i].value).join(' ');
+              area.innerHTML = `
+                <div class="w-full">
+                  <h3 class="font-display font-bold text-base text-navy-950 mb-4">${escapeHtml(q.question)}</h3>
+                  <div class="min-h-[60px] p-3 mb-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap items-center justify-center gap-2">
+                    ${selectedIndices.length === 0
+                      ? `<span class="text-xs text-slate-400 font-semibold">Tap ${isWord ? 'letters' : 'words'} below in order...</span>`
+                      : selectedIndices.map((tileIdx, pos) => `<button type="button" data-unpick="${pos}" class="eh-tile eh-tile-selected">${escapeHtml(tiles[tileIdx].value)}</button>`).join('')}
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-2 mb-5">
+                    ${tiles.map((t, idx) => `<button type="button" data-pick="${idx}" ${selectedIndices.includes(idx) ? 'disabled' : ''} class="eh-tile">${escapeHtml(t.value)}</button>`).join('')}
+                  </div>
+                  <div class="eh-action-grid-3">
+                    <button type="button" id="tileUndoBtn" class="rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Undo</button>
+                    <button type="button" id="tileClearBtn" class="rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Clear</button>
+                    <button type="button" id="tileSubmitBtn" ${selectedIndices.length === 0 ? 'disabled' : ''} class="rounded-xl bg-navy-950 disabled:opacity-40 text-warm-400 font-bold text-xs">Submit</button>
+                  </div>
+                </div>`;
+              area.querySelectorAll('[data-pick]').forEach((btn) => {
+                btn.onclick = () => {
+                  const idx = Number(btn.dataset.pick);
+                  if (!selectedIndices.includes(idx)) { selectedIndices.push(idx); renderTiles(); }
+                };
+              });
+              area.querySelectorAll('[data-unpick]').forEach((btn) => {
+                btn.onclick = () => { selectedIndices.splice(Number(btn.dataset.unpick), 1); renderTiles(); };
+              });
+              el('tileUndoBtn').onclick = () => { selectedIndices.pop(); renderTiles(); };
+              el('tileClearBtn').onclick = () => { selectedIndices.length = 0; renderTiles(); };
+              el('tileSubmitBtn').onclick = () => sendAns({ textAnswer: builtAnswer });
+            };
+            renderTiles();
           } else {
             area.innerHTML = `<form id="stuForm" class="w-full space-y-3"><h3 class="font-display font-bold text-base text-navy-950">${escapeHtml(q.question)}</h3><input id="stuAnsInput" type="text" placeholder="Type your answer..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-center font-bold outline-none" /><button type="submit" class="w-full h-12 rounded-xl bg-navy-950 text-warm-400 font-bold">Submit Answer</button></form>`;
             el('stuForm').onsubmit = (e) => { e.preventDefault(); const v = el('stuAnsInput').value.trim(); if (v) sendAns({ textAnswer: v }); };
@@ -663,7 +706,7 @@
           return;
         }
         const ranked = Object.values(data.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
-        area.innerHTML = `<div class="w-full"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">Final Results</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
+        area.innerHTML = `<div class="w-full"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">${data.status === 'reveal' ? 'Answer Revealed' : 'Final Results'}</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
       }
 
       el('createRoomBtn').onclick = createRoom;
