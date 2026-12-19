@@ -713,7 +713,7 @@
         const topic = (el('aiTheme').value || 'English').trim();
         const level = el('aiLevel').value;
         const mode = el('aiMode').value;
-        const modelId = el('geminiModelSelect')?.value || 'gemini-3.8-flash';
+        const cleanModel = String(el('geminiModelSelect')?.value || 'gemini-3.5-flash-lite').trim();
         const count = Math.max(1, Math.min(30, Number(el('aiCount').value) || 6));
         const keyInput = el('geminiApiKeyInput');
         const apiKey = (keyInput?.value || localStorage.getItem('eh101_gemini_key') || '').trim();
@@ -726,7 +726,7 @@
         }
         localStorage.setItem('eh101_gemini_key', apiKey);
 
-        setGeneratingUi(true, `Contacting ${modelId} for ${count} ${level} ${topic} questions...`);
+        setGeneratingUi(true, `Contacting ${cleanModel} for ${count} ${level} ${topic} questions...`);
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 45000);
@@ -740,10 +740,13 @@
             `For "mcq": include options (array of 4 strings) and correctIndex (0-3).`,
             `For "jumbled_word", "jumbled_sentence", "type_in": include targetAnswer (string).`
           ].join(' ');
-          const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(cleanModel)}:generateContent`;
           const res = await fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
             signal: controller.signal,
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
@@ -774,7 +777,7 @@
             timeLimit: null
           }));
           renderQuestionsList();
-          setGeneratingUi(false, `Done: ${state.questions.length} ${level} AI questions ready (${modelId}).`);
+          setGeneratingUi(false, `Done: ${state.questions.length} ${level} AI questions ready (${cleanModel}).`);
           showToast(`Generated ${state.questions.length} AI questions.`, 'success');
         } catch (err) {
           clearTimeout(timeoutId);
