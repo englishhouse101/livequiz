@@ -83,6 +83,22 @@
     }
     .eh-tile:disabled { opacity: 0.25; cursor: default; box-shadow: none; }
     .eh-tile-selected { background: #f59e0b; border-color: #b45309; color: #0f2042; box-shadow: 0 3px 0 #b45309; }
+    .eh-podium-stage {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      align-items: end; width: 100%; max-width: 540px; margin: 0 auto 20px;
+    }
+    .eh-podium-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .eh-podium-bar {
+      width: 100%; border-radius: 14px 14px 6px 6px; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; padding-top: 12px; color: #ffffff;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28); transition: height 0.35s ease;
+    }
+    .eh-bar-track {
+      width: 100%; height: 12px; border-radius: 9999px; background: #e2e8f0; overflow: hidden;
+    }
+    .eh-bar-fill {
+      height: 100%; border-radius: 9999px; transition: width 0.35s ease;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -570,6 +586,61 @@
         return Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
       }
 
+      function renderFinalPodiumChart(ranked) {
+        if (ranked.length === 0) {
+          return '<p class="text-slate-400 text-sm py-8">No student scores recorded yet.</p>';
+        }
+        const maxScore = Math.max(1, ...ranked.map((p) => p.score || 0));
+        const slots = [
+          { rank: 2, player: ranked[1] || null, heightPx: 92, color: '#64748b', medal: '2nd' },
+          { rank: 1, player: ranked[0] || null, heightPx: 132, color: '#f59e0b', medal: '1st' },
+          { rank: 3, player: ranked[2] || null, heightPx: 72, color: '#ea580c', medal: '3rd' }
+        ];
+
+        const podiumCols = slots.map((slot) => {
+          if (!slot.player) {
+            return `<div class="eh-podium-col opacity-40"><span class="text-xs font-bold text-slate-400">${slot.medal}</span><div class="eh-podium-bar bg-slate-200 text-slate-500" style="height:${slot.heightPx * 0.65}px"><span class="text-xs font-bold">--</span></div></div>`;
+          }
+          const score = slot.player.score || 0;
+          const scaledHeight = Math.max(54, Math.round((score / maxScore) * slot.heightPx));
+          return `
+            <div class="eh-podium-col">
+              <span class="font-display font-extrabold text-sm text-navy-950 truncate max-w-full">${escapeHtml(slot.player.name)}</span>
+              <span class="text-[11px] font-bold text-slate-500">${score} pts</span>
+              <div class="eh-podium-bar" style="height:${scaledHeight}px;background:${slot.color};">
+                <span class="font-display font-extrabold text-sm">${slot.medal}</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        const barPalette = ['#f59e0b', '#2563eb', '#ea580c', '#16a34a', '#7c3aed'];
+        const barRows = ranked.map((p, idx) => {
+          const score = p.score || 0;
+          const pct = Math.max(4, Math.round((score / maxScore) * 100));
+          const color = barPalette[idx % barPalette.length];
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>${idx + 1}. ${escapeHtml(p.name)} <span class="text-slate-400 font-semibold">(${p.correctCount || 0} right)</span></span>
+                <span class="font-display font-extrabold text-navy-950">${score} pts</span>
+              </div>
+              <div class="eh-bar-track">
+                <div class="eh-bar-fill" style="width:${pct}%;background:${color};"></div>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="w-full max-w-xl mx-auto text-left">
+            <div class="text-center mb-4">
+              <h3 class="font-display font-extrabold text-2xl text-navy-950">Final Podium</h3>
+              <p class="text-xs text-slate-500">Visual score breakdown (top bar = ${maxScore} pts)</p>
+            </div>
+            <div class="eh-podium-stage">${podiumCols}</div>
+            <div class="space-y-2.5 pt-3 border-t border-slate-100">${barRows}</div>
+          </div>`;
+      }
+
       function renderHostPlayers() {
         const list = el('hostPlayersList');
         if (!list) return;
@@ -606,7 +677,11 @@
           return;
         }
         const ranked = getRankedPlayers();
-        body.innerHTML = `<div class="w-full max-w-md mx-auto"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">${state.status === 'podium' ? 'Final Podium' : 'Top Leaderboard'}</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
+        if (state.status === 'podium') {
+          body.innerHTML = renderFinalPodiumChart(ranked);
+          return;
+        }
+        body.innerHTML = `<div class="w-full max-w-md mx-auto"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">Top Leaderboard</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
       }
 
       function renderQuestionsList() {
