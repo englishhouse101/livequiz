@@ -186,7 +186,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-display font-bold text-navy-950 text-base">Generate Questions (AI)</h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Gemini + Bank</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Gemini Only</span>
         </div>
         <div class="space-y-3">
           <input id="geminiApiKeyInput" type="password" placeholder="Gemini API key (saved locally in browser)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none" />
@@ -214,7 +214,7 @@
             <span id="generateAiSpinner" class="hidden w-4 h-4 border-2 border-warm-400 border-t-transparent rounded-full animate-spin"></span>
             <span id="generateAiLabel">Generate Quiz Questions</span>
           </button>
-          <p id="generateAiStatus" class="text-[11px] text-slate-500 min-h-[16px]">Ready. Click once to generate.</p>
+          <p id="generateAiStatus" class="text-[11px] text-slate-500 min-h-[16px]">Enter your Gemini API key above, then click Generate.</p>
         </div>
       </div>
 
@@ -301,21 +301,6 @@
         type_in: { label: 'Type In', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
       };
 
-      const TOPIC_BANK = [
-        { category: 'grammar', level: 'A1', type: 'mcq', question: '[A1] She ___ to school every morning.', options: ['go', 'goes', 'going', 'gone'], correctIndex: 1, timeLimit: 20 },
-        { category: 'grammar', level: 'A2', type: 'mcq', question: '[A2] We ___ to Bali last holiday.', options: ['go', 'went', 'gone', 'are going'], correctIndex: 1, timeLimit: 20 },
-        { category: 'grammar', level: 'B1', type: 'mcq', question: '[B1] I have lived in Tangerang ___ 2020.', options: ['for', 'since', 'during', 'at'], correctIndex: 1, timeLimit: 20 },
-        { category: 'grammar', level: 'B2', type: 'mcq', question: '[B2] If I ___ more time, I would learn Japanese.', options: ['have', 'will have', 'had', 'would have'], correctIndex: 2, timeLimit: 25 },
-        { category: 'grammar', level: 'C1', type: 'mcq', question: '[C1] Not only ___ late, but he also forgot his notes.', options: ['he arrived', 'did he arrive', 'he has arrived', 'arrived he'], correctIndex: 1, timeLimit: 25 },
-        { category: 'grammar', level: 'C2', type: 'mcq', question: '[C2] Hardly had she finished speaking ___ the audience applauded.', options: ['than', 'when', 'that', 'while'], correctIndex: 1, timeLimit: 25 },
-        { category: 'vocabulary', level: 'A1', type: 'mcq', question: '[A1] Opposite of "expensive":', options: ['cheap', 'heavy', 'fast', 'tall'], correctIndex: 0, timeLimit: 20 },
-        { category: 'vocabulary', level: 'B1', type: 'mcq', question: '[B1] She felt ___ before her interview.', options: ['anxious', 'delicious', 'hollow', 'triangular'], correctIndex: 0, timeLimit: 20 },
-        { category: 'science', level: 'B1', type: 'mcq', question: '[Physics] Which force pulls objects toward Earth?', options: ['friction', 'magnetism', 'gravity', 'buoyancy'], correctIndex: 2, timeLimit: 20 },
-        { category: 'vocabulary', level: 'A1', type: 'jumbled_word', question: '[A1] Unscramble this daily meal:', targetAnswer: 'BREAKFAST', timeLimit: 30 },
-        { category: 'grammar', level: 'A1', type: 'jumbled_sentence', question: '[A1] Put the Present Simple sentence in order:', targetAnswer: 'She goes to school every morning', timeLimit: 35 },
-        { category: 'grammar', level: 'A2', type: 'type_in', question: '[A2] Type the past simple of "write":', targetAnswer: 'wrote', timeLimit: 25 }
-      ];
-
       const SHAPES = [
         { label: 'A', symbol: '▲', btnClass: 'quiz-btn-0', barClass: 'bg-rose-600' },
         { label: 'B', symbol: '◆', btnClass: 'quiz-btn-1', barClass: 'bg-blue-600' },
@@ -325,7 +310,7 @@
 
       const state = {
         mode: 'host', bulkMode: 'mcq', roomCode: '', status: 'idle',
-        questions: TOPIC_BANK.slice(0, 4).map((q) => ({ ...q, options: q.options ? [...q.options] : undefined })),
+        questions: [],
         currentIndex: -1, questionStartedAt: 0, players: {}, answers: {}, timerInterval: null,
         studentId: 'stu_' + Math.random().toString(36).slice(2, 9),
         studentName: '', hasAnsweredCurrent: false, syncChannel: null, isGenerating: false
@@ -350,7 +335,7 @@
         toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-pop ${colors[type] || colors.info}`;
         toast.textContent = message;
         container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
+        setTimeout(() => toast.remove(), 3500);
       }
 
       function seededShuffle(items, seedStr) {
@@ -543,6 +528,10 @@
       }
 
       function launchQuestion(indexOverride) {
+        if (state.questions.length === 0) {
+          showToast('Generate AI questions or paste questions first.', 'warning');
+          return;
+        }
         if (!state.roomCode) return createRoom();
         if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
         state.currentIndex = typeof indexOverride === 'number' ? indexOverride : (state.currentIndex < 0 ? 0 : state.currentIndex);
@@ -657,7 +646,7 @@
         if (!body) return;
         updateAnsweredBadge();
         if (state.status === 'idle') {
-          body.innerHTML = `<h3 class="font-display font-extrabold text-2xl text-navy-950 mb-2">Ready to Host?</h3><p class="text-sm text-slate-500">Click <strong>Create Room &amp; Copy Link</strong> above.</p>`;
+          body.innerHTML = `<h3 class="font-display font-extrabold text-2xl text-navy-950 mb-2">Ready to Host?</h3><p class="text-sm text-slate-500">Generate AI questions on the right, then click <strong>Create Room &amp; Copy Link</strong> above.</p>`;
           return;
         }
         if (state.status === 'lobby') {
@@ -688,6 +677,10 @@
         const container = el('questionsList');
         if (!container) return;
         if (el('questionCountBadge')) el('questionCountBadge').textContent = state.questions.length;
+        if (state.questions.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No questions yet. Enter your Gemini API key and click Generate.</p>';
+          return;
+        }
         container.innerHTML = state.questions.map((q, idx) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="font-bold text-slate-500">${(MODE_META[q.type || 'mcq'] || MODE_META.mcq).label}</span><p class="font-bold text-slate-800 mt-0.5">${idx + 1}. ${escapeHtml(q.question)}</p></div>`).join('');
       }
 
@@ -711,76 +704,62 @@
         const count = Math.max(1, Math.min(30, Number(el('aiCount').value) || 10));
         const keyInput = el('geminiApiKeyInput');
         const apiKey = (keyInput?.value || localStorage.getItem('eh101_gemini_key') || '').trim();
-        if (apiKey) localStorage.setItem('eh101_gemini_key', apiKey);
 
-        setGeneratingUi(true, apiKey ? `Contacting Gemini for ${count} ${topic} questions...` : 'Building questions from local bank...');
-
-        if (apiKey) {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 20000);
-          try {
-            const prompt = [
-              `Create ${count} unique English House 101 live quiz questions.`,
-              `Topic: ${topic}. CEFR level: ${level}. Mode: ${mode}.`,
-              `Return ONLY a JSON array. Each item must have: type ("mcq" | "jumbled_word" | "jumbled_sentence" | "type_in"), question (string).`,
-              `For "mcq": include options (array of 4 strings) and correctIndex (0-3).`,
-              `For "jumbled_word", "jumbled_sentence", "type_in": include targetAnswer (string).`
-            ].join(' ');
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              signal: controller.signal,
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json' }
-              })
-            });
-            clearTimeout(timeoutId);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              state.questions = parsed.slice(0, count).map((q) => ({
-                type: q.type || 'mcq',
-                question: String(q.question || ''),
-                options: Array.isArray(q.options) ? q.options.slice(0, 4) : undefined,
-                correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
-                targetAnswer: q.targetAnswer ? String(q.targetAnswer) : undefined,
-                timeLimit: null
-              }));
-              renderQuestionsList();
-              setGeneratingUi(false, `Done: ${state.questions.length} AI questions ready.`);
-              showToast(`Generated ${state.questions.length} AI questions.`, 'success');
-              return;
-            }
-          } catch (err) {
-            clearTimeout(timeoutId);
-            const reason = err.name === 'AbortError' ? 'timed out after 20s' : err.message;
-            showToast(`AI ${reason}; using local bank fallback.`, 'warning');
-          }
+        if (!apiKey) {
+          setGeneratingUi(false, 'Missing Gemini API key. Paste your key above first.');
+          showToast('Please enter your Gemini API key first.', 'warning');
+          keyInput?.focus();
+          return;
         }
+        localStorage.setItem('eh101_gemini_key', apiKey);
 
-        const tiers = [
-          TOPIC_BANK.filter((q) => (level === 'ALL' || q.level === level) && (mode === 'mixed' || q.type === mode)),
-          TOPIC_BANK.filter((q) => mode === 'mixed' || q.type === mode),
-          TOPIC_BANK.slice()
-        ];
-        const picked = [];
-        const seen = new Set();
-        for (const tier of tiers) {
-          const shuffled = seededShuffle(tier, `${topic}_${level}_${mode}_${Date.now()}_${picked.length}`).map((x) => x.value);
-          for (const q of shuffled) {
-            if (picked.length >= count) break;
-            const key = q.question + '|' + (q.targetAnswer || '');
-            if (!seen.has(key)) { seen.add(key); picked.push({ ...q, options: q.options ? [...q.options] : undefined, timeLimit: null }); }
-          }
-          if (picked.length >= count) break;
+        setGeneratingUi(true, `Contacting Gemini for ${count} ${level} ${topic} questions...`);
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
+        try {
+          const prompt = [
+            `Create exactly ${count} unique English House 101 live quiz questions.`,
+            `Topic: ${topic}. STRICT CEFR level: ${level === 'ALL' ? 'A1 to C2 mix' : level + ' ONLY (do not include higher or lower CEFR levels)'}.`,
+            `Mode: ${mode === 'mixed' ? 'mix of mcq, jumbled_word, jumbled_sentence, type_in' : mode + ' ONLY'}.`,
+            `Prefix each question with [${level === 'ALL' ? 'CEFR' : level}].`,
+            `Return ONLY a JSON array. Each item must have: type ("mcq" | "jumbled_word" | "jumbled_sentence" | "type_in"), question (string).`,
+            `For "mcq": include options (array of 4 strings) and correctIndex (0-3).`,
+            `For "jumbled_word", "jumbled_sentence", "type_in": include targetAnswer (string).`
+          ].join(' ');
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Empty response from Gemini');
+
+          state.questions = parsed.slice(0, count).map((q) => ({
+            type: q.type || 'mcq',
+            question: String(q.question || ''),
+            options: Array.isArray(q.options) ? q.options.slice(0, 4) : undefined,
+            correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
+            targetAnswer: q.targetAnswer ? String(q.targetAnswer) : undefined,
+            timeLimit: null
+          }));
+          renderQuestionsList();
+          setGeneratingUi(false, `Done: ${state.questions.length} ${level} AI questions ready.`);
+          showToast(`Generated ${state.questions.length} AI questions.`, 'success');
+        } catch (err) {
+          clearTimeout(timeoutId);
+          const reason = err.name === 'AbortError' ? 'timed out after 25s' : err.message;
+          setGeneratingUi(false, `Error: ${reason}. Check your API key or connection and try again.`);
+          showToast(`AI failed: ${reason}`, 'warning');
         }
-        state.questions = picked;
-        renderQuestionsList();
-        setGeneratingUi(false, `Done: ${picked.length} bank questions ready.`);
-        showToast(`Loaded ${picked.length} bank questions (add Gemini key for AI).`, 'info');
       }
 
       function switchMode(mode, prefillCode = '') {
