@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>English House 101 by Ahmad Dahlan (Alan) — Live Classroom Quiz</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -32,255 +30,68 @@
             display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
           },
           colors: {
-            navy: {
-              950: '#0f2042',
-              900: '#132852',
-              800: '#1a356b',
-              700: '#24468a',
-            },
-            warm: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#ea580c',
-            }
+            navy: { 950: '#0f2042', 900: '#132852', 800: '#1a356b', 700: '#24468a' },
+            warm: { 400: '#fbbf24', 500: '#f59e0b', 600: '#ea580c' }
           }
         }
       }
     };
   </script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-    }
-    .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-
-    /* Tactile 3D quiz buttons */
-    .btn-3d {
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
-    }
-    .btn-3d:active:not(:disabled) {
-      transform: translateY(3px);
-    }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
+    .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .btn-3d { transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease; }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); }
     .quiz-btn-0 { background: #e11d48; box-shadow: 0 5px 0 #9f1239; }
     .quiz-btn-1 { background: #2563eb; box-shadow: 0 5px 0 #1e40af; }
     .quiz-btn-2 { background: #d97706; box-shadow: 0 5px 0 #92400e; }
     .quiz-btn-3 { background: #16a34a; box-shadow: 0 5px 0 #166534; }
-    .quiz-btn-0:active:not(:disabled) { box-shadow: 0 2px 0 #9f1239; }
-    .quiz-btn-1:active:not(:disabled) { box-shadow: 0 2px 0 #1e40af; }
-    .quiz-btn-2:active:not(:disabled) { box-shadow: 0 2px 0 #92400e; }
-    .quiz-btn-3:active:not(:disabled) { box-shadow: 0 2px 0 #166534; }
-
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.96) translateY(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* ========== STRICT UNIFORM ALIGNMENT RULES ========== */
-    .eh-stage-controls {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      width: 100%;
-      align-items: stretch;
-    }
-    @media (max-width: 640px) {
-      .eh-stage-controls {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .eh-stage-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    @media (max-width: 640px) { .eh-stage-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .eh-stage-btn {
-      width: 100%;
-      height: 44px;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 12px;
-      border-radius: 9999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      line-height: 1;
-      transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
-      cursor: pointer;
-      border: none;
+      width: 100%; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 12px;
+      border-radius: 9999px; font-weight: 700; font-size: 0.85rem; line-height: 1; cursor: pointer; border: none;
     }
-    .eh-stage-btn:hover:not(:disabled) {
-      filter: brightness(1.06);
-    }
-    .eh-stage-btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-    .eh-stage-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Multiple Choice Answer Grid: identical 2x2 cards regardless of text length */
-    .eh-answer-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: 1fr;
-      gap: 12px;
-      width: 100%;
-      align-items: stretch;
-    }
-    @media (max-width: 520px) {
-      .eh-answer-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
+    .eh-stage-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .eh-answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; width: 100%; }
+    @media (max-width: 520px) { .eh-answer-grid { grid-template-columns: minmax(0, 1fr); } }
     .eh-answer-card {
-      width: 100%;
-      height: 100%;
-      min-height: 88px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 16px;
-      border-radius: 16px;
-      color: #ffffff;
-      font-weight: 700;
-      text-align: left;
-      word-break: break-word;
+      width: 100%; height: 100%; min-height: 88px; display: flex; align-items: center; justify-content: flex-start;
+      padding: 16px; border-radius: 16px; color: #ffffff; font-weight: 700; text-align: left; word-break: break-word;
     }
-
-    /* Reusable equal-width action rows */
-    .eh-action-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      width: 100%;
-    }
-    .eh-action-grid-2 > button {
-      width: 100%;
-      height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .eh-action-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
-    .eh-action-grid-3 > button {
-      width: 100%;
-      height: 40px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 4-Button Equal-Width Game Mode Selector */
-    .eh-mode-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      width: 100%;
-    }
-    @media (max-width: 520px) {
-      .eh-mode-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
+    .eh-action-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .eh-action-grid-2 > button { width: 100%; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .eh-action-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .eh-action-grid-3 > button { width: 100%; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+    .eh-mode-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    @media (max-width: 520px) { .eh-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .eh-mode-btn {
-      width: 100%;
-      height: 36px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 0 6px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      width: 100%; height: 36px; border-radius: 10px; font-size: 11px; font-weight: 700; display: inline-flex;
+      align-items: center; justify-content: center; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
     }
-    .eh-mode-btn.active {
-      background: #0f2042;
-      border-color: #0f2042;
-      color: #fbbf24;
-      box-shadow: 0 2px 6px rgba(15, 32, 66, 0.25);
-    }
-
-    /* Interactive Tile Chips for Jumbled Words & Jumbled Sentences */
+    .eh-mode-btn.active { background: #0f2042; border-color: #0f2042; color: #fbbf24; }
     .eh-tile {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 1rem;
-      background: #ffffff;
-      border: 2px solid #0f2042;
-      color: #0f2042;
-      box-shadow: 0 3px 0 #0f2042;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px;
+      border-radius: 12px; font-weight: 800; font-size: 1rem; background: #ffffff; border: 2px solid #0f2042; color: #0f2042;
+      box-shadow: 0 3px 0 #0f2042; cursor: pointer; user-select: none;
     }
-    .eh-tile:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #0f2042;
-    }
-    .eh-tile:disabled {
-      opacity: 0.25;
-      cursor: default;
-      box-shadow: none;
-    }
-    .eh-tile-selected {
-      background: #f59e0b;
-      border-color: #b45309;
-      color: #0f2042;
-      box-shadow: 0 3px 0 #b45309;
-    }
-
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #e2e8f0; }
-    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+    .eh-tile:disabled { opacity: 0.25; cursor: default; box-shadow: none; }
+    .eh-tile-selected { background: #f59e0b; border-color: #b45309; color: #0f2042; box-shadow: 0 3px 0 #b45309; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- ==================== TOP BRANDED HEADER ==================== -->
   <header class="bg-navy-950 text-white shadow-md sticky top-0 z-30 border-b border-navy-800">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-warm-400 to-warm-600 text-navy-950 font-display font-extrabold flex items-center justify-center text-base shadow">
-          EH
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-warm-400 to-warm-600 text-navy-950 font-display font-extrabold flex items-center justify-center text-base shadow">EH</div>
         <div>
           <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight tracking-tight">
             English House 101 <span class="text-warm-400 font-semibold">by Ahmad Dahlan (Alan)</span>
@@ -288,20 +99,16 @@
           <p class="text-[11px] text-slate-300 leading-tight">Interactive Live Classroom Quiz &bull; GitHub Pages Ready</p>
         </div>
       </div>
-
       <div class="flex items-center gap-2 flex-wrap">
         <span id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-navy-900 text-emerald-400 border border-navy-700">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="syncBadgeText">Multi-Tab Live Sync</span>
         </span>
-        <button id="switchToStudentBtn" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-semibold text-white border border-navy-700 transition">
-          Preview Student View
-        </button>
+        <button id="switchToStudentBtn" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-semibold text-white border border-navy-700 transition">Preview Student View</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== HOST VIEW ==================== -->
   <main id="hostView" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <section class="lg:col-span-7 flex flex-col gap-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
@@ -315,16 +122,10 @@
             <span id="hostRoomCode" class="font-display font-extrabold text-xl tracking-widest px-3 py-1 rounded-xl bg-navy-950 text-warm-400 min-w-[116px] text-center shadow-inner">------</span>
           </div>
         </div>
-
         <div class="eh-action-grid-2">
-          <button id="createRoomBtn" class="rounded-xl bg-navy-950 hover:bg-navy-800 text-white font-bold text-sm px-4 transition shadow-sm">
-            Create Room &amp; Copy Link
-          </button>
-          <button id="copyLinkBtn" disabled class="rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-800 font-bold text-sm px-4 transition border border-slate-200">
-            Copy Student Link
-          </button>
+          <button id="createRoomBtn" class="rounded-xl bg-navy-950 hover:bg-navy-800 text-white font-bold text-sm px-4 transition shadow-sm">Create Room &amp; Copy Link</button>
+          <button id="copyLinkBtn" disabled class="rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-800 font-bold text-sm px-4 transition border border-slate-200">Copy Student Link</button>
         </div>
-
         <div id="inviteLinkBox" class="hidden mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
           <input id="inviteLinkInput" type="text" readonly class="w-full bg-transparent text-xs text-slate-700 font-mono outline-none" />
           <a id="openStudentLink" href="#" target="_blank" class="shrink-0 text-xs font-bold text-warm-600 hover:text-navy-950 px-2 whitespace-nowrap">Open &rarr;</a>
@@ -338,26 +139,11 @@
             <span class="hidden sm:inline-block text-[11px] font-semibold text-warm-400/90 truncate">&bull; English House 101 by Ahmad Dahlan (Alan)</span>
           </div>
           <div class="flex items-center gap-3 shrink-0">
-            <span id="stageAnsweredBadge" class="px-3 py-1 rounded-full bg-navy-800 text-warm-400 font-bold text-xs border border-navy-700">
-              0 / 0 Answered
-            </span>
+            <span id="stageAnsweredBadge" class="px-3 py-1 rounded-full bg-navy-800 text-warm-400 font-bold text-xs border border-navy-700">0 / 0 Answered</span>
             <span id="stageTimer" class="font-display font-extrabold text-xl tabular-nums text-white min-w-[36px] text-right">--</span>
           </div>
         </div>
-
-        <div id="stageBody" class="p-6 min-h-[300px] flex flex-col items-center justify-center text-center bg-white">
-          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-800 text-warm-400 flex items-center justify-center mb-4 shadow-md border border-navy-700">
-            <span class="font-display font-extrabold text-2xl">EH</span>
-          </div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-warm-600 text-[11px] font-bold uppercase tracking-wider mb-3">
-            English House 101 by Ahmad Dahlan (Alan)
-          </span>
-          <h3 class="font-display font-extrabold text-2xl text-navy-950 mb-2">Ready to Host?</h3>
-          <p class="text-sm text-slate-500 max-w-md">
-            Click <strong class="text-navy-950">Create Room &amp; Copy Link</strong> above to launch a live classroom session across Multiple Choice, Jumbled Words, Jumbled Sentence, and Type In.
-          </p>
-        </div>
-
+        <div id="stageBody" class="p-6 min-h-[300px] flex flex-col items-center justify-center text-center bg-white"></div>
         <div class="border-t border-slate-200 bg-slate-50 p-4">
           <div class="eh-stage-controls">
             <button id="btnStartLobby" class="eh-stage-btn bg-navy-950 text-white">Start Lobby</button>
@@ -374,13 +160,9 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h3 class="font-display font-bold text-navy-950 text-base">Live Rankings &amp; Players</h3>
-          <button id="addDemoPlayerBtn" class="text-xs font-bold text-navy-950 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition border border-amber-200">
-            + Add Demo Student
-          </button>
+          <button id="addDemoPlayerBtn" class="text-xs font-bold text-navy-950 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition border border-amber-200">+ Add Demo Student</button>
         </div>
-        <div id="hostPlayersList" class="divide-y divide-slate-100 text-sm">
-          <p class="text-slate-400 text-center py-6 text-xs">No students have joined yet. Share the link or add a demo student to test live rankings.</p>
-        </div>
+        <div id="hostPlayersList" class="divide-y divide-slate-100 text-sm"></div>
       </div>
     </section>
 
@@ -388,214 +170,105 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-display font-bold text-navy-950 text-base">Generate Questions (AI)</h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Gemini</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Starter</span>
         </div>
         <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Theme / Topic</label>
-            <input id="aiTheme" type="text" value="Past Simple vs Present Perfect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-800 outline-none" />
-          </div>
+          <input id="aiTheme" type="text" value="Past Simple vs Present Perfect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">CEFR Level</label>
-              <select id="aiLevel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
-                <option value="A1 Beginner">A1 Beginner</option>
-                <option value="A2 Elementary">A2 Elementary</option>
-                <option value="B1 Intermediate" selected>B1 Intermediate</option>
-                <option value="B2 Upper-Intermediate">B2 Upper-Intermediate</option>
-                <option value="C1 Advanced">C1 Advanced</option>
-                <option value="C2 Proficient">C2 Proficient</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Count</label>
-              <input id="aiCount" type="number" min="1" max="12" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Game Mode</label>
-            <select id="aiMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
-              <option value="mixed" selected>Mixed (All 4 Modes)</option>
-              <option value="mcq">Multiple Choice</option>
-              <option value="jumbled_word">Jumbled Words</option>
-              <option value="jumbled_sentence">Jumbled Sentence</option>
-              <option value="type_in">Type In</option>
+            <select id="aiLevel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+              <option value="A1 Beginner">A1 Beginner</option>
+              <option value="A2 Elementary">A2 Elementary</option>
+              <option value="B1 Intermediate" selected>B1 Intermediate</option>
+              <option value="B2 Upper-Intermediate">B2 Upper-Intermediate</option>
             </select>
+            <input id="aiCount" type="number" min="1" max="12" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
           </div>
-          <button id="generateAiBtn" class="w-full h-11 rounded-xl bg-navy-950 hover:bg-navy-800 text-warm-400 font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
-            <span>Generate Quiz Questions</span>
-          </button>
+          <select id="aiMode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+            <option value="mixed" selected>Mixed (All 4 Modes)</option>
+            <option value="mcq">Multiple Choice</option>
+            <option value="jumbled_word">Jumbled Words</option>
+            <option value="jumbled_sentence">Jumbled Sentence</option>
+            <option value="type_in">Type In</option>
+          </select>
+          <button id="generateAiBtn" class="w-full h-11 rounded-xl bg-navy-950 hover:bg-navy-800 text-warm-400 font-bold text-sm transition">Generate Quiz Questions</button>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h2 class="font-display font-bold text-navy-950 text-base">Bulk Paste Questions &amp; Answers</h2>
-          <span id="bulkMatchBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">0 paired</span>
+          <span id="bulkMatchBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">0 paired</span>
         </div>
-        <div class="mb-3">
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">Select Mode for Pasted Items</label>
-          <div class="eh-mode-grid" id="bulkModeSelector">
-            <button type="button" data-bulk-mode="mcq" class="eh-mode-btn active">Multiple Choice</button>
-            <button type="button" data-bulk-mode="jumbled_word" class="eh-mode-btn">Jumbled Words</button>
-            <button type="button" data-bulk-mode="jumbled_sentence" class="eh-mode-btn">Jumbled Sentence</button>
-            <button type="button" data-bulk-mode="type_in" class="eh-mode-btn">Type In</button>
-          </div>
+        <div class="eh-mode-grid mb-3" id="bulkModeSelector">
+          <button type="button" data-bulk-mode="mcq" class="eh-mode-btn active">Multiple Choice</button>
+          <button type="button" data-bulk-mode="jumbled_word" class="eh-mode-btn">Jumbled Words</button>
+          <button type="button" data-bulk-mode="jumbled_sentence" class="eh-mode-btn">Jumbled Sentence</button>
+          <button type="button" data-bulk-mode="type_in" class="eh-mode-btn">Type In</button>
         </div>
-        <p id="bulkModeHint" class="text-[11px] text-slate-500 mb-3 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-2.5"></p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <div>
-            <label for="bulkQuestionsInput" class="block text-xs font-bold text-navy-950 mb-1">1. Questions</label>
-            <textarea id="bulkQuestionsInput" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-navy-800 resize-y"></textarea>
-          </div>
-          <div>
-            <label for="bulkAnswersInput" class="block text-xs font-bold text-navy-950 mb-1">2. Answers</label>
-            <textarea id="bulkAnswersInput" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-navy-800 resize-y"></textarea>
-          </div>
+          <textarea id="bulkQuestionsInput" rows="5" placeholder="Paste questions..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none"></textarea>
+          <textarea id="bulkAnswersInput" rows="5" placeholder="One answer per line..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none"></textarea>
         </div>
         <div class="eh-action-grid-3">
-          <button id="insertExampleBtn" type="button" class="rounded-xl bg-amber-100 hover:bg-amber-200 text-navy-950 border border-amber-200 font-bold text-xs transition">Insert Example</button>
-          <button id="pasteAppendBtn" type="button" class="rounded-xl bg-navy-950 hover:bg-navy-800 text-white font-bold text-xs transition">Append Questions</button>
-          <button id="pasteReplaceBtn" type="button" class="rounded-xl bg-warm-600 hover:bg-orange-700 text-white font-bold text-xs transition">Replace List</button>
+          <button id="insertExampleBtn" type="button" class="rounded-xl bg-amber-100 text-navy-950 font-bold text-xs">Insert Example</button>
+          <button id="pasteAppendBtn" type="button" class="rounded-xl bg-navy-950 text-white font-bold text-xs">Append</button>
+          <button id="pasteReplaceBtn" type="button" class="rounded-xl bg-warm-600 text-white font-bold text-xs">Replace</button>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <h2 class="font-display font-bold text-navy-950 text-base mb-3">Saved Question Sets</h2>
-        <div class="flex gap-2 mb-3">
-          <input id="setNameInput" type="text" placeholder="Set name (e.g., Grade 10 Grammar)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
-          <button id="saveSetBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shrink-0">Save</button>
-        </div>
-        <div id="savedSetsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-display font-bold text-navy-950 text-base">Questions (<span id="questionCountBadge">0</span>)</h2>
-          <button id="openAddQuestionBtn" class="px-3 py-1.5 rounded-lg bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">+ Add Question</button>
-        </div>
-        <div id="questionEditorForm" class="hidden mb-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <input type="hidden" id="editQuestionIndex" value="-1" />
-          <input type="hidden" id="qModeInput" value="mcq" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Game Mode</label>
-            <div class="eh-mode-grid" id="editorModeSelector">
-              <button type="button" data-mode="mcq" class="eh-mode-btn active">Multiple Choice</button>
-              <button type="button" data-mode="jumbled_word" class="eh-mode-btn">Jumbled Words</button>
-              <button type="button" data-mode="jumbled_sentence" class="eh-mode-btn">Jumbled Sentence</button>
-              <button type="button" data-mode="type_in" class="eh-mode-btn">Type In</button>
-            </div>
-          </div>
-          <div>
-            <label id="qTextLabel" class="block text-xs font-semibold text-slate-600 mb-1">Question Prompt</label>
-            <textarea id="qTextInput" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none"></textarea>
-          </div>
-          <div id="mcqFields" class="space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="qOpt0" type="text" placeholder="Option A (Red)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none" />
-              <input id="qOpt1" type="text" placeholder="Option B (Blue)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none" />
-              <input id="qOpt2" type="text" placeholder="Option C (Yellow)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none" />
-              <input id="qOpt3" type="text" placeholder="Option D (Green)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none" />
-            </div>
-            <select id="qCorrectSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white outline-none">
-              <option value="0">Option A (Red Triangle)</option>
-              <option value="1">Option B (Blue Diamond)</option>
-              <option value="2">Option C (Yellow Circle)</option>
-              <option value="3">Option D (Green Square)</option>
-            </select>
-          </div>
-          <div id="textAnswerFields" class="hidden space-y-2">
-            <label id="qAnswerTextLabel" class="block text-xs font-semibold text-slate-600 mb-1">Target Answer</label>
-            <input id="qAnswerTextInput" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Timer (sec)</label>
-            <input id="qTimeInput" type="number" min="5" max="90" value="20" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none" />
-          </div>
-          <div class="eh-action-grid-2">
-            <button id="saveQuestionBtn" type="button" class="rounded-lg bg-navy-950 text-white text-xs font-bold hover:bg-navy-800">Save Question</button>
-            <button id="cancelQuestionBtn" type="button" class="rounded-lg bg-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-300">Cancel</button>
-          </div>
-        </div>
+        <h2 class="font-display font-bold text-navy-950 text-base mb-3">Questions (<span id="questionCountBadge">0</span>)</h2>
         <div id="questionsList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
       </div>
     </aside>
   </main>
 
-  <!-- ==================== STUDENT VIEW (?join=CODE) ==================== -->
   <main id="studentView" class="hidden flex-1 max-w-xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
     <div id="studentJoinCard" class="bg-white rounded-3xl shadow-md border border-slate-200 p-7 animate-pop">
       <div class="text-center mb-6">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-navy-950 to-navy-800 text-warm-400 font-display font-extrabold text-2xl flex items-center justify-center shadow mb-3">EH</div>
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-warm-600 text-[11px] font-bold mb-2">English House 101 by Ahmad Dahlan (Alan)</span>
         <h2 class="font-display font-extrabold text-2xl text-navy-950">Join Live Quiz</h2>
         <p class="text-sm text-slate-500 mt-1">Enter your room code and display name to play.</p>
       </div>
       <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Room Code</label>
-          <input id="studentRoomInput" type="text" maxlength="6" placeholder="e.g. AB12CD" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-navy-950 font-display font-extrabold text-center text-xl tracking-widest uppercase outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your Name</label>
-          <input id="studentNameInput" type="text" maxlength="20" placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-navy-950 font-semibold text-base outline-none" />
-        </div>
-        <button id="studentJoinBtn" class="w-full h-12 rounded-xl bg-navy-950 hover:bg-navy-800 text-warm-400 font-display font-extrabold text-base shadow transition">Enter Quiz Room</button>
-        <button id="backToHostBtn" type="button" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-slate-700 transition">&larr; Back to Host Control Panel</button>
+        <input id="studentRoomInput" type="text" maxlength="6" placeholder="Room Code" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 font-display font-extrabold text-center text-xl tracking-widest uppercase outline-none" />
+        <input id="studentNameInput" type="text" maxlength="20" placeholder="Your Name" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 font-semibold text-base outline-none" />
+        <button id="studentJoinBtn" class="w-full h-12 rounded-xl bg-navy-950 text-warm-400 font-display font-extrabold text-base shadow">Enter Quiz Room</button>
+        <button id="backToHostBtn" type="button" class="w-full py-2 text-xs font-semibold text-slate-400">&larr; Back to Host Control Panel</button>
       </div>
     </div>
 
     <div id="studentPlayCard" class="hidden bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden animate-pop">
       <div class="bg-navy-950 text-white px-5 py-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <p id="studentHeaderName" class="font-display font-bold text-sm leading-tight truncate">Student</p>
-          <p class="text-[11px] text-slate-300 leading-tight">Room: <span id="studentHeaderRoom" class="font-mono text-warm-400">------</span></p>
+        <div>
+          <p id="studentHeaderName" class="font-display font-bold text-sm">Student</p>
+          <p class="text-[11px] text-slate-300">Room: <span id="studentHeaderRoom" class="font-mono text-warm-400">------</span></p>
         </div>
-        <div class="text-right shrink-0">
-          <p class="font-display font-extrabold text-base text-warm-400 leading-tight"><span id="studentHeaderScore">0</span> pts</p>
-          <p id="studentHeaderStreak" class="text-[10px] text-emerald-400 font-semibold leading-tight">Streak: 0</p>
+        <div class="text-right">
+          <p class="font-display font-extrabold text-base text-warm-400"><span id="studentHeaderScore">0</span> pts</p>
+          <p id="studentHeaderStreak" class="text-[10px] text-emerald-400 font-semibold">Streak: 0</p>
         </div>
       </div>
-      <div id="studentDynamicArea" class="p-6 min-h-[300px] flex flex-col items-center justify-center text-center">
-        <div class="w-12 h-12 rounded-full border-4 border-navy-950 border-t-warm-500 animate-spin mb-4"></div>
-        <h3 class="font-display font-bold text-lg text-navy-950">Waiting for host to start...</h3>
-        <p class="text-xs text-slate-500 mt-1">Keep this screen open. Questions will appear here automatically.</p>
-      </div>
+      <div id="studentDynamicArea" class="p-6 min-h-[300px] flex flex-col items-center justify-center text-center"></div>
     </div>
   </main>
 
-  <footer class="py-4 text-center text-[11px] text-slate-400">
-    &copy; 2026 <strong class="text-slate-600">English House 101 by Ahmad Dahlan (Alan)</strong> &bull; Accuracy + Speed Live Quiz
-  </footer>
-
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     (function () {
       'use strict';
-
-      // -------------------- FIREBASE REALTIME DATABASE BRIDGE --------------------
       let db = null;
       let hostRoomRef = null;
       let studentRoomRef = null;
 
       try {
         if (window.EH101_FIREBASE_CONFIG && window.firebase) {
-          if (!firebase.apps || firebase.apps.length === 0) {
-            firebase.initializeApp(window.EH101_FIREBASE_CONFIG);
-          }
+          if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(window.EH101_FIREBASE_CONFIG);
           db = firebase.database();
         }
-      } catch (err) {
-        console.warn('Firebase init failed, using local sync:', err);
-      }
+      } catch (err) {}
 
-      function setSyncBadge(isFirebase) {
-        const badgeText = document.getElementById('syncBadgeText');
-        if (badgeText) {
-          badgeText.textContent = isFirebase ? 'Firebase Live Sync' : 'Multi-Tab Live Sync';
-        }
-      }
-      setSyncBadge(Boolean(db));
+      const badgeText = document.getElementById('syncBadgeText');
+      if (badgeText) badgeText.textContent = db ? 'Firebase Live Sync' : 'Multi-Tab Live Sync';
 
       const MODE_META = {
         mcq: { label: 'Multiple Choice', badge: 'bg-rose-100 text-rose-800 border-rose-200' },
@@ -605,39 +278,25 @@
       };
 
       const DEFAULT_QUESTIONS = [
-        { type: 'mcq', question: 'She ____ to Bali three times since 2022.', options: ['has gone', 'have gone', 'went', 'goes'], correctIndex: 0, timeLimit: 15 },
-        { type: 'jumbled_word', question: 'Unscramble the letters to form an English word:', targetAnswer: 'AWESOME', timeLimit: 25 },
-        { type: 'jumbled_sentence', question: 'Arrange the words into a correct sentence:', targetAnswer: 'She goes to school every morning', timeLimit: 30 },
-        { type: 'type_in', question: 'Type the past tense of the verb "teach":', targetAnswer: 'taught', timeLimit: 20 }
+        { type: 'mcq', question: 'She ____ to Bali three times since 2022.', options: ['has gone', 'have gone', 'went', 'goes'], correctIndex: 0, timeLimit: 25 },
+        { type: 'jumbled_word', question: 'Unscramble the letters to form an English word:', targetAnswer: 'AWESOME', timeLimit: 30 },
+        { type: 'jumbled_sentence', question: 'Arrange the words into a correct sentence:', targetAnswer: 'She goes to school every morning', timeLimit: 35 },
+        { type: 'type_in', question: 'Type the past tense of the verb "teach":', targetAnswer: 'taught', timeLimit: 25 }
       ];
 
       const SHAPES = [
-        { label: 'A', symbol: '▲', name: 'Red', btnClass: 'quiz-btn-0', barClass: 'bg-rose-600' },
-        { label: 'B', symbol: '◆', name: 'Blue', btnClass: 'quiz-btn-1', barClass: 'bg-blue-600' },
-        { label: 'C', symbol: '●', name: 'Yellow', btnClass: 'quiz-btn-2', barClass: 'bg-amber-600' },
-        { label: 'D', symbol: '■', name: 'Green', btnClass: 'quiz-btn-3', barClass: 'bg-emerald-600' }
+        { label: 'A', symbol: '▲', btnClass: 'quiz-btn-0', barClass: 'bg-rose-600' },
+        { label: 'B', symbol: '◆', btnClass: 'quiz-btn-1', barClass: 'bg-blue-600' },
+        { label: 'C', symbol: '●', btnClass: 'quiz-btn-2', barClass: 'bg-amber-600' },
+        { label: 'D', symbol: '■', btnClass: 'quiz-btn-3', barClass: 'bg-emerald-600' }
       ];
 
-      const STORAGE_KEYS = {
-        SAVED_SETS: 'eh101_saved_question_sets_v2',
-        LIVE_ROOM_PREFIX: 'eh101_live_room_'
-      };
-
       const state = {
-        mode: 'host',
-        bulkMode: 'mcq',
-        roomCode: '',
-        status: 'idle',
+        mode: 'host', bulkMode: 'mcq', roomCode: '', status: 'idle',
         questions: DEFAULT_QUESTIONS.map((q) => ({ ...q, options: q.options ? [...q.options] : undefined })),
-        currentIndex: -1,
-        questionStartedAt: 0,
-        players: {},
-        answers: {},
-        timerInterval: null,
+        currentIndex: -1, questionStartedAt: 0, players: {}, answers: {}, timerInterval: null,
         studentId: 'stu_' + Math.random().toString(36).slice(2, 9),
-        studentName: '',
-        hasAnsweredCurrent: false,
-        syncChannel: null
+        studentName: '', hasAnsweredCurrent: false, syncChannel: null
       };
 
       if (typeof BroadcastChannel !== 'undefined') {
@@ -647,45 +306,25 @@
         } catch (err) {}
       }
 
-      window.addEventListener('storage', (event) => {
-        if (!event.key || !event.newValue) return;
-        if (state.mode === 'student' && state.roomCode && event.key === STORAGE_KEYS.LIVE_ROOM_PREFIX + state.roomCode) {
-          try { applyStudentRoomState(JSON.parse(event.newValue)); } catch (e) {}
-        }
-      });
-
       const el = (id) => document.getElementById(id);
+      const escapeHtml = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const normalizeText = (str) => String(str || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
       function showToast(message, type = 'info') {
         const container = el('toastContainer');
         if (!container) return;
-        const colors = {
-          info: 'bg-navy-950 text-white border-navy-700',
-          success: 'bg-emerald-600 text-white border-emerald-500',
-          warning: 'bg-amber-500 text-navy-950 border-amber-400',
-          error: 'bg-rose-600 text-white border-rose-500'
-        };
+        const colors = { info: 'bg-navy-950 text-white', success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-navy-950' };
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold animate-pop ${colors[type] || colors.info}`;
+        toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-pop ${colors[type] || colors.info}`;
         toast.textContent = message;
         container.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transition = 'opacity 0.25s ease';
-          setTimeout(() => toast.remove(), 260);
-        }, 2800);
-      }
-
-      function normalizeText(str) {
-        return String(str || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        setTimeout(() => toast.remove(), 2600);
       }
 
       function seededShuffle(items, seedStr) {
         const arr = items.map((value, originalIndex) => ({ value, originalIndex }));
         let seed = 0;
-        for (let i = 0; i < seedStr.length; i++) {
-          seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
-        }
+        for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
         for (let i = arr.length - 1; i > 0; i--) {
           seed = (seed * 1664525 + 1013904223) >>> 0;
           const j = seed % (i + 1);
@@ -696,35 +335,9 @@
 
       function getScrambledTiles(q, index) {
         const answer = String(q.targetAnswer || '').trim();
-        if (q.type === 'jumbled_word') {
-          return seededShuffle(answer.toUpperCase().replace(/\s+/g, '').split(''), answer + '_' + index);
-        }
-        if (q.type === 'jumbled_sentence') {
-          return seededShuffle(answer.split(/\s+/).filter(Boolean), answer + '_' + index);
-        }
+        if (q.type === 'jumbled_word') return seededShuffle(answer.toUpperCase().replace(/\s+/g, '').split(''), answer + '_' + index);
+        if (q.type === 'jumbled_sentence') return seededShuffle(answer.split(/\s+/).filter(Boolean), answer + '_' + index);
         return [];
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      }
-
-      function generateRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        return code;
-      }
-
-      function getRankedPlayers() {
-        return Object.values(state.players).sort((a, b) => {
-          if (b.score !== a.score) return b.score - a.score;
-          const avgA = a.correctCount > 0 ? a.totalResponseMs / a.correctCount : Infinity;
-          const avgB = b.correctCount > 0 ? b.totalResponseMs / b.correctCount : Infinity;
-          return avgA - avgB;
-        });
       }
 
       function calculateScore(isCorrect, elapsedMs, timeLimitSec) {
@@ -733,15 +346,62 @@
         return Math.round(500 + 500 * Math.max(0, 1 - elapsedMs / totalMs));
       }
 
-      function copyText(text) {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        temp.remove();
+      function evaluateAnswer(q, payload) {
+        const qType = q.type || 'mcq';
+        if (qType === 'mcq') {
+          const chosenIdx = Number(payload.optionIndex);
+          return { optionIndex: chosenIdx, isCorrect: chosenIdx === Number(q.correctIndex) };
+        }
+        const submittedText = String(payload.textAnswer || '');
+        if (qType === 'jumbled_word') {
+          return { optionIndex: -1, isCorrect: normalizeText(submittedText).replace(/\s+/g, '') === normalizeText(q.targetAnswer).replace(/\s+/g, '') };
+        }
+        return { optionIndex: -1, isCorrect: normalizeText(submittedText) === normalizeText(q.targetAnswer) };
+      }
+
+      function recordPlayerAnswer(playerId, answerPayload, submittedAt, skipDbWrite = false) {
+        const player = state.players[playerId];
+        const q = state.questions[state.currentIndex];
+        if (!player || !q) return;
+
+        const payload = typeof answerPayload === 'number' ? { optionIndex: answerPayload } : (answerPayload || {});
+        const elapsedMs = Math.max(100, Math.min(q.timeLimit * 1000, (submittedAt || Date.now()) - (state.questionStartedAt || Date.now())));
+        const { optionIndex, isCorrect } = evaluateAnswer(q, payload);
+        const awarded = calculateScore(isCorrect, elapsedMs, q.timeLimit);
+
+        state.answers[playerId] = { optionIndex, elapsedMs, awardedPoints: awarded, isCorrect };
+        player.lastAward = awarded;
+        player.lastCorrect = isCorrect;
+        if (isCorrect) {
+          player.score = (player.score || 0) + awarded;
+          player.streak = (player.streak || 0) + 1;
+          player.correctCount = (player.correctCount || 0) + 1;
+          player.totalResponseMs = (player.totalResponseMs || 0) + elapsedMs;
+        } else {
+          player.streak = 0;
+        }
+
+        if (db && !skipDbWrite && state.roomCode) {
+          db.ref(`rooms/${state.roomCode}/players/${playerId}`).update({
+            score: player.score, streak: player.streak, correctCount: player.correctCount,
+            totalResponseMs: player.totalResponseMs, lastAward: player.lastAward, lastCorrect: player.lastCorrect
+          }).catch(() => {});
+        }
+      }
+
+      function gradeSnapshotAnswers(val) {
+        if (!val) return false;
+        if (val.players) state.players = val.players;
+        let changed = false;
+        if (val.answers && state.currentIndex >= 0 && (state.status === 'question' || state.status === 'reveal')) {
+          Object.entries(val.answers).forEach(([pid, rawAns]) => {
+            if (!state.answers[pid] && state.players[pid] && rawAns && rawAns.answerPayload) {
+              recordPlayerAnswer(pid, rawAns.answerPayload, rawAns.submittedAt || Date.now(), true);
+              changed = true;
+            }
+          });
+        }
+        return changed;
       }
 
       function attachHostFirebaseListener(code) {
@@ -751,21 +411,11 @@
         hostRoomRef.on('value', (snap) => {
           const val = snap.val();
           if (!val) return;
-          if (val.players) {
-            state.players = val.players;
-            renderHostPlayers();
-            if (state.status === 'lobby') renderStage();
-          }
-          if (val.answers && state.status === 'question') {
-            let changed = false;
-            Object.entries(val.answers).forEach(([pid, rawAns]) => {
-              if (!state.answers[pid] && state.players[pid] && rawAns && rawAns.answerPayload) {
-                recordPlayerAnswer(pid, rawAns.answerPayload, rawAns.submittedAt || Date.now(), true);
-                changed = true;
-              }
-            });
-            if (changed) updateAnsweredBadge();
-          }
+          const changed = gradeSnapshotAnswers(val);
+          renderHostPlayers();
+          updateAnsweredBadge();
+          if (state.status === 'lobby' || changed) renderStage();
+          if (changed) broadcastRoomState();
         });
       }
 
@@ -780,7 +430,6 @@
             roomCode: code,
             status: val.status || 'lobby',
             currentIndex: val.currentIndex ?? -1,
-            questionStartedAt: val.questionStartedAt || 0,
             players: val.players || {},
             answers: val.answers || {},
             currentQuestion: val.currentQuestion || null,
@@ -812,12 +461,7 @@
             : null,
           totalQuestions: state.questions.length
         };
-
-        try {
-          localStorage.setItem(STORAGE_KEYS.LIVE_ROOM_PREFIX + state.roomCode, JSON.stringify(payload));
-        } catch (e) {}
         if (state.syncChannel) state.syncChannel.postMessage(payload);
-
         if (db && state.mode === 'host') {
           db.ref('rooms/' + state.roomCode).update({
             status: payload.status,
@@ -825,94 +469,19 @@
             questionStartedAt: payload.questionStartedAt,
             currentQuestion: payload.currentQuestion,
             totalQuestions: payload.totalQuestions,
+            players: payload.players,
             answers: state.status === 'question' && Object.keys(state.answers).length === 0 ? null : payload.answers
-          }).catch((err) => console.warn('Firebase update failed:', err));
+          }).catch(() => {});
         }
       }
 
       function handleSyncMessage(msg) {
-        if (!msg || !msg.type) return;
-        if (state.mode === 'host' && msg.roomCode === state.roomCode) {
-          if (msg.type === 'STUDENT_JOIN' && !state.players[msg.playerId]) {
-            state.players[msg.playerId] = {
-              id: msg.playerId,
-              name: msg.name,
-              joinedAt: Date.now(),
-              score: 0,
-              streak: 0,
-              totalResponseMs: 0,
-              correctCount: 0,
-              lastAward: 0,
-              lastCorrect: false
-            };
-            if (db) {
-              db.ref(`rooms/${state.roomCode}/players/${msg.playerId}`).set(state.players[msg.playerId]).catch(() => {});
-            }
-            showToast(`${msg.name} joined the room!`, 'success');
-            renderHostPlayers();
-            renderStage();
-            broadcastRoomState();
-          } else if (msg.type === 'STUDENT_ANSWER') {
-            if (state.status !== 'question' || state.answers[msg.playerId]) return;
-            recordPlayerAnswer(msg.playerId, msg.answerPayload, msg.submittedAt);
-          }
+        if (!msg || msg.roomCode !== state.roomCode) return;
+        if (state.mode === 'host' && msg.type === 'STUDENT_JOIN' && !state.players[msg.playerId]) {
+          state.players[msg.playerId] = { id: msg.playerId, name: msg.name, joinedAt: Date.now(), score: 0, streak: 0, totalResponseMs: 0, correctCount: 0, lastAward: 0, lastCorrect: false };
+          if (db) db.ref(`rooms/${state.roomCode}/players/${msg.playerId}`).set(state.players[msg.playerId]).catch(() => {});
+          renderHostPlayers(); renderStage(); broadcastRoomState();
         }
-        if (state.mode === 'student' && msg.roomCode === state.roomCode && msg.type === 'ROOM_STATE') {
-          applyStudentRoomState(msg);
-        }
-      }
-
-      function evaluateAnswer(q, payload) {
-        const qType = q.type || 'mcq';
-        if (qType === 'mcq') {
-          const chosenIdx = Number(payload.optionIndex);
-          return { optionIndex: chosenIdx, rawText: q.options?.[chosenIdx] || '', isCorrect: chosenIdx === Number(q.correctIndex) };
-        }
-        const submittedText = String(payload.textAnswer || '');
-        if (qType === 'jumbled_word') {
-          const expected = normalizeText(q.targetAnswer).replace(/\s+/g, '');
-          const actual = normalizeText(submittedText).replace(/\s+/g, '');
-          return { optionIndex: -1, rawText: submittedText, isCorrect: actual === expected && expected.length > 0 };
-        }
-        return { optionIndex: -1, rawText: submittedText, isCorrect: normalizeText(submittedText) === normalizeText(q.targetAnswer) && normalizeText(q.targetAnswer).length > 0 };
-      }
-
-      function recordPlayerAnswer(playerId, answerPayload, submittedAt, skipDbWrite = false) {
-        const player = state.players[playerId];
-        const q = state.questions[state.currentIndex];
-        if (!player || !q) return;
-
-        const payload = typeof answerPayload === 'number' ? { optionIndex: answerPayload } : (answerPayload || {});
-        const elapsedMs = Math.max(100, Math.min(q.timeLimit * 1000, (submittedAt || Date.now()) - state.questionStartedAt));
-        const { optionIndex, rawText, isCorrect } = evaluateAnswer(q, payload);
-        const awarded = calculateScore(isCorrect, elapsedMs, q.timeLimit);
-
-        state.answers[playerId] = { optionIndex, rawText, elapsedMs, awardedPoints: awarded, isCorrect };
-        player.lastAward = awarded;
-        player.lastCorrect = isCorrect;
-        if (isCorrect) {
-          player.score += awarded;
-          player.streak += 1;
-          player.correctCount += 1;
-          player.totalResponseMs += elapsedMs;
-        } else {
-          player.streak = 0;
-        }
-
-        if (db && !skipDbWrite && state.roomCode) {
-          db.ref(`rooms/${state.roomCode}/players/${playerId}`).update({
-            score: player.score,
-            streak: player.streak,
-            correctCount: player.correctCount,
-            totalResponseMs: player.totalResponseMs,
-            lastAward: player.lastAward,
-            lastCorrect: player.lastCorrect
-          }).catch(() => {});
-        }
-
-        renderHostPlayers();
-        updateAnsweredBadge();
-        broadcastRoomState();
       }
 
       function buildJoinUrl(code) {
@@ -922,128 +491,60 @@
       }
 
       function createRoom() {
-        state.roomCode = generateRoomCode();
-        state.status = 'lobby';
-        state.currentIndex = -1;
-        state.players = {};
-        state.answers = {};
-        stopTimer();
-
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        state.roomCode = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        state.status = 'lobby'; state.currentIndex = -1; state.players = {}; state.answers = {};
         if (el('hostRoomCode')) el('hostRoomCode').textContent = state.roomCode;
         if (el('copyLinkBtn')) el('copyLinkBtn').disabled = false;
-
         const joinUrl = buildJoinUrl(state.roomCode);
         if (el('inviteLinkInput')) el('inviteLinkInput').value = joinUrl;
         if (el('openStudentLink')) el('openStudentLink').href = joinUrl;
         if (el('inviteLinkBox')) el('inviteLinkBox').classList.remove('hidden');
-
         if (db) {
-          db.ref('rooms/' + state.roomCode).set({
-            status: 'lobby',
-            currentIndex: -1,
-            createdAt: Date.now(),
-            players: {},
-            answers: {}
-          }).catch(() => {});
+          db.ref('rooms/' + state.roomCode).set({ status: 'lobby', currentIndex: -1, createdAt: Date.now(), players: {}, answers: {} }).catch(() => {});
           attachHostFirebaseListener(state.roomCode);
         }
-
-        copyText(joinUrl);
+        navigator.clipboard?.writeText(joinUrl).catch(() => {});
         showToast(`Room ${state.roomCode} created & link copied!`, 'success');
-        renderStage();
-        renderHostPlayers();
-        updateStageButtons();
-        broadcastRoomState();
-      }
-
-      function startLobby() {
-        if (!state.roomCode) { createRoom(); return; }
-        stopTimer();
-        state.status = 'lobby';
-        state.answers = {};
-        renderStage();
-        updateStageButtons();
-        broadcastRoomState();
+        renderStage(); renderHostPlayers(); broadcastRoomState();
       }
 
       function launchQuestion(indexOverride) {
-        if (!state.roomCode) { showToast('Create a room first.', 'warning'); return; }
-        if (state.questions.length === 0) { showToast('Add at least one question first.', 'warning'); return; }
-        stopTimer();
+        if (!state.roomCode) return createRoom();
+        if (state.timerInterval) clearInterval(state.timerInterval);
         state.currentIndex = typeof indexOverride === 'number' ? indexOverride : (state.currentIndex < 0 ? 0 : state.currentIndex);
-        if (state.currentIndex >= state.questions.length) { showFinalPodium(); return; }
-        state.status = 'question';
-        state.answers = {};
-        state.questionStartedAt = Date.now();
-        startTimer(state.questions[state.currentIndex].timeLimit);
-        renderStage();
-        updateStageButtons();
-        broadcastRoomState();
-      }
-
-      function endAndReveal() {
-        if (state.status !== 'question') return;
-        stopTimer();
-        state.status = 'reveal';
-        renderStage();
-        renderHostPlayers();
-        updateStageButtons();
-        broadcastRoomState();
-      }
-
-      function showLeaderboard() {
-        if (!state.roomCode) return;
-        stopTimer();
-        state.status = 'leaderboard';
-        renderStage();
-        updateStageButtons();
-        broadcastRoomState();
-      }
-
-      function nextQuestion() {
-        if (!state.roomCode) return;
-        const nextIdx = state.currentIndex + 1;
-        if (nextIdx >= state.questions.length) showFinalPodium();
-        else launchQuestion(nextIdx);
-      }
-
-      function showFinalPodium() {
-        if (!state.roomCode) return;
-        stopTimer();
-        state.status = 'podium';
-        renderStage();
-        updateStageButtons();
-        broadcastRoomState();
-      }
-
-      function resetRoom() {
-        stopTimer();
-        state.status = state.roomCode ? 'lobby' : 'idle';
-        state.currentIndex = -1;
-        state.answers = {};
-        Object.values(state.players).forEach((p) => {
-          p.score = 0; p.streak = 0; p.totalResponseMs = 0; p.correctCount = 0; p.lastAward = 0;
-        });
-        if (el('stageTimer')) el('stageTimer').textContent = '--';
-        renderStage();
-        renderHostPlayers();
-        updateStageButtons();
-        broadcastRoomState();
-        showToast('Scores reset for a fresh round.', 'info');
-      }
-
-      function startTimer(seconds) {
-        let remaining = seconds;
+        if (state.currentIndex >= state.questions.length) return showFinalPodium();
+        state.status = 'question'; state.answers = {}; state.questionStartedAt = Date.now();
+        if (db) db.ref(`rooms/${state.roomCode}/answers`).remove().catch(() => {});
+        let remaining = state.questions[state.currentIndex].timeLimit;
         if (el('stageTimer')) el('stageTimer').textContent = remaining;
         state.timerInterval = setInterval(() => {
           remaining -= 1;
           if (el('stageTimer')) el('stageTimer').textContent = Math.max(0, remaining);
-          if (remaining <= 0) { stopTimer(); endAndReveal(); }
+          if (remaining <= 0) { clearInterval(state.timerInterval); endAndReveal(); }
         }, 1000);
+        renderStage(); broadcastRoomState();
       }
 
-      function stopTimer() {
-        if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+      async function endAndReveal() {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        if (db && state.roomCode) {
+          try {
+            const snap = await db.ref('rooms/' + state.roomCode).get();
+            gradeSnapshotAnswers(snap.val());
+          } catch (e) {}
+        }
+        state.status = 'reveal';
+        renderHostPlayers(); updateAnsweredBadge(); renderStage(); broadcastRoomState();
+      }
+
+      function showLeaderboard() { state.status = 'leaderboard'; renderStage(); broadcastRoomState(); }
+      function nextQuestion() { const nextIdx = state.currentIndex + 1; if (nextIdx >= state.questions.length) showFinalPodium(); else launchQuestion(nextIdx); }
+      function showFinalPodium() { state.status = 'podium'; renderStage(); broadcastRoomState(); }
+      function resetRoom() {
+        state.status = state.roomCode ? 'lobby' : 'idle'; state.currentIndex = -1; state.answers = {};
+        Object.values(state.players).forEach((p) => { p.score = 0; p.streak = 0; p.totalResponseMs = 0; p.correctCount = 0; p.lastAward = 0; });
+        renderHostPlayers(); updateAnsweredBadge(); renderStage(); broadcastRoomState();
       }
 
       function updateAnsweredBadge() {
@@ -1052,67 +553,8 @@
         if (el('stageAnsweredBadge')) el('stageAnsweredBadge').textContent = `${answered} / ${total} Answered`;
       }
 
-      function updateStageButtons() {
-        const hasRoom = Boolean(state.roomCode);
-        if (el('btnStartLobby')) el('btnStartLobby').disabled = !hasRoom;
-        if (el('btnLaunchQuestion')) el('btnLaunchQuestion').disabled = !hasRoom || state.questions.length === 0;
-        if (el('btnEndReveal')) el('btnEndReveal').disabled = !hasRoom || state.status !== 'question';
-        if (el('btnShowLeaderboard')) el('btnShowLeaderboard').disabled = !hasRoom;
-        if (el('btnNextQuestion')) el('btnNextQuestion').disabled = !hasRoom || state.questions.length === 0;
-        if (el('btnFinalPodium')) el('btnFinalPodium').disabled = !hasRoom;
-        if (el('btnResetRoom')) el('btnResetRoom').disabled = !hasRoom;
-      }
-
-      function renderStage() {
-        const body = el('stageBody');
-        if (!body) return;
-        updateAnsweredBadge();
-
-        if (state.status === 'idle') {
-          body.innerHTML = `<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-800 text-warm-400 flex items-center justify-center mb-4 shadow-md border border-navy-700"><span class="font-display font-extrabold text-2xl">EH</span></div><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-warm-600 text-[11px] font-bold uppercase tracking-wider mb-3">English House 101 by Ahmad Dahlan (Alan)</span><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-2">Ready to Host?</h3><p class="text-sm text-slate-500 max-w-md">Click <strong class="text-navy-950">Create Room &amp; Copy Link</strong> above to launch a live classroom session across all 4 game modes.</p>`;
-          return;
-        }
-        if (state.status === 'lobby') {
-          const players = Object.values(state.players);
-          body.innerHTML = `<div class="w-full animate-pop"><span class="inline-block px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-warm-600 text-[11px] font-bold uppercase tracking-wider mb-3">English House 101 by Ahmad Dahlan (Alan)</span><p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Join with Room Code</p><div class="font-display font-extrabold text-4xl sm:text-5xl tracking-widest text-navy-950 mb-3">${escapeHtml(state.roomCode)}</div><p class="text-sm text-slate-500 mb-5">${players.length} student${players.length === 1 ? '' : 's'} waiting in lobby</p><div class="flex flex-wrap justify-center gap-2 max-h-32 overflow-y-auto">${players.length > 0 ? players.map((p) => `<span class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 font-semibold text-sm text-slate-800">${escapeHtml(p.name)}</span>`).join('') : '<span class="text-xs text-slate-400">Waiting for students to join...</span>'}</div></div>`;
-          return;
-        }
-        if (state.status === 'question' || state.status === 'reveal') {
-          const q = state.questions[state.currentIndex];
-          if (!q) return;
-          const qType = q.type || 'mcq';
-          const modeInfo = MODE_META[qType] || MODE_META.mcq;
-          const isReveal = state.status === 'reveal';
-          if (qType === 'mcq') {
-            const counts = [0, 0, 0, 0];
-            Object.values(state.answers).forEach((a) => { if (counts[a.optionIndex] !== undefined) counts[a.optionIndex] += 1; });
-            const maxCount = Math.max(1, ...counts);
-            body.innerHTML = `<div class="w-full animate-pop text-left"><div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><div class="flex items-center gap-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Question ${state.currentIndex + 1} of ${state.questions.length}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${modeInfo.badge}">${modeInfo.label}</span></div><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isReveal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isReveal ? 'Answer Revealed' : 'Live Answering'}</span></div><h3 class="font-display font-extrabold text-xl sm:text-2xl text-navy-950 mb-5">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, idx) => {
-              const s = SHAPES[idx]; const isCorrect = idx === q.correctIndex;
-              const pct = Math.round((counts[idx] / maxCount) * 100);
-              return `<div class="flex flex-col gap-1.5 h-full"><div class="eh-answer-card ${s.btnClass} ${isReveal && !isCorrect ? 'opacity-40' : ''} ${isReveal && isCorrect ? 'ring-4 ring-emerald-400' : ''}"><span class="text-xl mr-3 opacity-90 shrink-0">${s.symbol}</span><span class="text-sm sm:text-base leading-snug">${escapeHtml(opt)}</span>${isReveal && isCorrect ? '<span class="ml-auto text-lg font-extrabold">✓</span>' : ''}</div>${isReveal ? `<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden"><div class="${s.barClass} h-full rounded-full" style="width:${pct}%"></div></div><span class="text-[11px] font-bold text-slate-500 text-right">${counts[idx]} vote${counts[idx] === 1 ? '' : 's'}</span>` : ''}</div>`;
-            }).join('')}</div></div>`;
-          } else {
-            const tiles = getScrambledTiles(q, state.currentIndex);
-            body.innerHTML = `<div class="w-full animate-pop text-center"><div class="flex items-center justify-between gap-2 mb-3 flex-wrap"><div class="flex items-center gap-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Question ${state.currentIndex + 1} of ${state.questions.length}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${modeInfo.badge}">${modeInfo.label}</span></div><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isReveal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isReveal ? 'Answer Revealed' : 'Live Answering'}</span></div><h3 class="font-display font-extrabold text-xl sm:text-2xl text-navy-950 mb-5">${escapeHtml(q.question)}</h3>${isReveal ? `<div class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 inline-block max-w-full"><p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Correct Answer</p><p class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-900 break-words">${escapeHtml(q.targetAnswer || '')}</p></div>` : (qType === 'type_in' ? `<div class="p-5 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 text-slate-500 text-sm font-semibold">Students are typing their answer on their devices... (Not case-sensitive)</div>` : `<div class="flex flex-wrap justify-center gap-2.5 max-w-xl mx-auto">${tiles.map((t) => `<span class="eh-tile cursor-default">${escapeHtml(t.value)}</span>`).join('')}</div>`)}</div>`;
-          }
-          return;
-        }
-        if (state.status === 'leaderboard') {
-          const ranked = getRankedPlayers().slice(0, 6);
-          body.innerHTML = `<div class="w-full animate-pop"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">Top Leaderboard</h3><div class="space-y-2 text-left max-w-md mx-auto">${ranked.length === 0 ? '<p class="text-sm text-slate-400 text-center">No players yet.</p>' : ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl ${i === 0 ? 'bg-amber-50 border border-amber-300' : 'bg-slate-50 border border-slate-200'}"><div class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-navy-950 text-warm-400 font-display font-extrabold text-xs flex items-center justify-center">${i + 1}</span><span class="font-bold text-slate-800">${escapeHtml(p.name)}</span></div><span class="font-display font-extrabold text-navy-950">${p.score} pts</span></div>`).join('')}</div></div>`;
-          return;
-        }
-        if (state.status === 'podium') {
-          const ranked = getRankedPlayers().slice(0, 3);
-          const labels = ['1st Place', '2nd Place', '3rd Place'];
-          const bg = ['bg-amber-400 text-navy-950', 'bg-slate-300 text-navy-950', 'bg-orange-300 text-navy-950'];
-          body.innerHTML = `<div class="w-full animate-pop"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-5">Final Podium</h3><div class="grid grid-cols-3 gap-3 max-w-lg mx-auto items-end">${[1, 0, 2].map((pos) => {
-            const p = ranked[pos]; if (!p) return '<div></div>';
-            const height = pos === 0 ? 'h-36' : pos === 1 ? 'h-28' : 'h-24';
-            return `<div class="flex flex-col items-center"><span class="font-display font-bold text-sm text-navy-950 truncate max-w-full mb-1">${escapeHtml(p.name)}</span><span class="text-xs font-bold text-slate-500 mb-2">${p.score} pts</span><div class="w-full ${height} ${bg[pos]} rounded-t-2xl flex flex-col items-center justify-center font-display font-extrabold shadow"><span class="text-2xl">${pos + 1}</span><span class="text-[10px] uppercase tracking-wider">${labels[pos]}</span></div></div>`;
-          }).join('')}</div></div>`;
-        }
+      function getRankedPlayers() {
+        return Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
       }
 
       function renderHostPlayers() {
@@ -1120,264 +562,69 @@
         if (!list) return;
         const ranked = getRankedPlayers();
         if (ranked.length === 0) {
-          list.innerHTML = '<p class="text-slate-400 text-center py-6 text-xs">No students have joined yet. Share the link or add a demo student to test live rankings.</p>';
+          list.innerHTML = '<p class="text-slate-400 text-center py-6 text-xs">No students have joined yet.</p>';
           return;
         }
-        list.innerHTML = ranked.map((p, idx) => {
-          const avgSec = p.correctCount > 0 ? (p.totalResponseMs / p.correctCount / 1000).toFixed(1) + 's' : '—';
-          return `<div class="py-2.5 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span><div class="min-w-0"><p class="font-semibold text-navy-950 truncate">${escapeHtml(p.name)}</p><p class="text-[11px] text-slate-400">Streak: ${p.streak} &bull; Avg: ${avgSec}</p></div></div><span class="font-display font-extrabold text-navy-950 shrink-0">${p.score} pts</span></div>`;
-        }).join('');
+        list.innerHTML = ranked.map((p, idx) => `<div class="py-2.5 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">${idx + 1}</span><div><p class="font-semibold text-navy-950">${escapeHtml(p.name)}</p><p class="text-[11px] text-slate-400">Streak: ${p.streak || 0}</p></div></div><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('');
       }
 
-      function setBulkMode(mode) {
-        state.bulkMode = mode;
-        document.querySelectorAll('#bulkModeSelector .eh-mode-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.bulkMode === mode));
-        const hint = el('bulkModeHint');
-        const qBox = el('bulkQuestionsInput');
-        const aBox = el('bulkAnswersInput');
-        if (mode === 'mcq') {
-          hint.innerHTML = '<strong>Multiple Choice:</strong> Separate each question block with a blank line (put <code>A)</code>, <code>B)</code>, <code>C)</code>, <code>D)</code> on lines underneath). In Answers, put one letter per line (e.g. <code>B</code>).';
-          qBox.placeholder = '1. Question text?\nA) Option 1\nB) Option 2\nC) Option 3\nD) Option 4';
-          aBox.placeholder = 'B\nA\nD';
-        } else if (mode === 'jumbled_word') {
-          hint.innerHTML = '<strong>Jumbled Words:</strong> Put one prompt per line in Questions. In Answers, put one target word per line.';
-          qBox.placeholder = 'Unscramble this fruit:\nUnscramble this language:';
-          aBox.placeholder = 'BANANA\nENGLISH';
-        } else if (mode === 'jumbled_sentence') {
-          hint.innerHTML = '<strong>Jumbled Sentence:</strong> Put one prompt per line in Questions. In Answers, put the full target sentence per line.';
-          qBox.placeholder = 'Arrange the words:\nPut the sentence in order:';
-          aBox.placeholder = 'She goes to school every morning\nI love learning English';
-        } else {
-          hint.innerHTML = '<strong>Type In:</strong> Put one question per line in Questions. In Answers, put the matching answer per line (not case-sensitive).';
-          qBox.placeholder = 'Past tense of "go"?\nPast tense of "buy"?';
-          aBox.placeholder = 'went\nbought';
+      function renderStage() {
+        const body = el('stageBody');
+        if (!body) return;
+        updateAnsweredBadge();
+        if (state.status === 'idle') {
+          body.innerHTML = `<h3 class="font-display font-extrabold text-2xl text-navy-950 mb-2">Ready to Host?</h3><p class="text-sm text-slate-500">Click <strong>Create Room &amp; Copy Link</strong> above.</p>`;
+          return;
         }
-        updateBulkMatchBadge();
-      }
-
-      function parseDualPasteInputs() {
-        const mode = state.bulkMode || 'mcq';
-        const rawQ = String(el('bulkQuestionsInput')?.value || '').trim();
-        const rawA = String(el('bulkAnswersInput')?.value || '').trim();
-        const answerLines = rawA ? rawA.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [];
-        let questionItems = [];
-        if (mode === 'mcq') {
-          const blocks = rawQ ? rawQ.split(/\r?\n\s*\r?\n+/).map((b) => b.trim()).filter(Boolean) : [];
-          questionItems = blocks.map((block) => {
-            const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-            const optLines = []; const promptLines = [];
-            lines.forEach((line) => {
-              if (/^[A-D][\)\.\:]\s*/i.test(line)) optLines.push(line.replace(/^[A-D][\)\.\:]\s*/i, '').trim());
-              else promptLines.push(line);
-            });
-            return { question: promptLines.join(' ').trim() || block, options: [optLines[0] || 'Option A', optLines[1] || 'Option B', optLines[2] || 'Option C', optLines[3] || 'Option D'] };
-          });
-        } else {
-          questionItems = rawQ ? rawQ.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((q) => ({ question: q })) : [];
+        if (state.status === 'lobby') {
+          const players = Object.values(state.players);
+          body.innerHTML = `<p class="text-xs font-bold uppercase text-slate-400 mb-1">Join with Room Code</p><div class="font-display font-extrabold text-5xl tracking-widest text-navy-950 mb-3">${escapeHtml(state.roomCode)}</div><p class="text-sm text-slate-500 mb-4">${players.length} students waiting in lobby</p><div class="flex flex-wrap justify-center gap-2">${players.map((p) => `<span class="px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 font-semibold text-sm">${escapeHtml(p.name)}</span>`).join('')}</div>`;
+          return;
         }
-        return { mode, questionItems, answerLines };
-      }
-
-      function updateBulkMatchBadge() {
-        const badge = el('bulkMatchBadge');
-        if (!badge) return;
-        const { questionItems, answerLines } = parseDualPasteInputs();
-        const qCount = questionItems.length; const aCount = answerLines.length;
-        if (qCount === 0 && aCount === 0) {
-          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap';
-          badge.textContent = '0 paired';
-        } else if (qCount === aCount) {
-          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap';
-          badge.textContent = `${qCount} paired`;
-        } else {
-          badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap';
-          badge.textContent = `Mismatch: ${qCount} Q / ${aCount} A`;
-        }
-      }
-
-      function buildQuestionsFromDualPaste() {
-        const { mode, questionItems, answerLines } = parseDualPasteInputs();
-        if (questionItems.length === 0) { showToast('Paste at least one question in Box 1.', 'warning'); return null; }
-        if (questionItems.length !== answerLines.length) { showToast('Question and answer counts do not match.', 'warning'); return null; }
-        return questionItems.map((item, idx) => {
-          const ans = answerLines[idx];
-          if (mode === 'mcq') {
-            const cleanAns = ans.replace(/[\)\.\:]/g, '').trim().toUpperCase();
-            let correctIndex = ['A', 'B', 'C', 'D'].indexOf(cleanAns);
-            if (correctIndex < 0) correctIndex = Math.max(0, item.options.findIndex((o) => normalizeText(o) === normalizeText(ans)));
-            return { type: 'mcq', question: item.question, options: item.options, correctIndex, timeLimit: 15 };
+        if (state.status === 'question' || state.status === 'reveal') {
+          const q = state.questions[state.currentIndex];
+          if (!q) return;
+          const isReveal = state.status === 'reveal';
+          if ((q.type || 'mcq') === 'mcq') {
+            body.innerHTML = `<div class="w-full text-left"><p class="text-xs font-bold text-slate-400 mb-1">Question ${state.currentIndex + 1} of ${state.questions.length}</p><h3 class="font-display font-extrabold text-xl text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, i) => `<div class="eh-answer-card ${SHAPES[i].btnClass} ${isReveal && i !== q.correctIndex ? 'opacity-40' : ''}"><span class="mr-3">${SHAPES[i].symbol}</span><span>${escapeHtml(opt)}</span></div>`).join('')}</div></div>`;
+          } else {
+            body.innerHTML = `<div class="w-full text-center"><p class="text-xs font-bold text-slate-400 mb-1">Question ${state.currentIndex + 1} of ${state.questions.length}</p><h3 class="font-display font-extrabold text-xl text-navy-950 mb-4">${escapeHtml(q.question)}</h3>${isReveal ? `<div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 inline-block"><p class="text-xs font-bold text-emerald-700">Correct Answer</p><p class="font-display font-extrabold text-2xl text-emerald-900">${escapeHtml(q.targetAnswer || '')}</p></div>` : `<div class="flex flex-wrap justify-center gap-2">${getScrambledTiles(q, state.currentIndex).map((t) => `<span class="eh-tile cursor-default">${escapeHtml(t.value)}</span>`).join('')}</div>`}</div>`;
           }
-          if (mode === 'jumbled_word') return { type: 'jumbled_word', question: item.question, targetAnswer: ans.toUpperCase(), timeLimit: 25 };
-          if (mode === 'jumbled_sentence') return { type: 'jumbled_sentence', question: item.question, targetAnswer: ans, timeLimit: 30 };
-          return { type: 'type_in', question: item.question, targetAnswer: ans, timeLimit: 20 };
-        });
+          return;
+        }
+        const ranked = getRankedPlayers();
+        body.innerHTML = `<div class="w-full max-w-md mx-auto"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">${state.status === 'podium' ? 'Final Podium' : 'Top Leaderboard'}</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
       }
 
       function renderQuestionsList() {
         const container = el('questionsList');
         if (!container) return;
         if (el('questionCountBadge')) el('questionCountBadge').textContent = state.questions.length;
-        if (state.questions.length === 0) {
-          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No questions yet.</p>';
-          return;
-        }
-        container.innerHTML = state.questions.map((q, idx) => {
-          const qType = q.type || 'mcq'; const meta = MODE_META[qType] || MODE_META.mcq;
-          const answerPreview = qType === 'mcq' ? (q.options?.[q.correctIndex] || '') : (q.targetAnswer || '');
-          return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 mb-1 flex-wrap"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${meta.badge}">${meta.label}</span><span class="text-[10px] font-semibold text-slate-400">${q.timeLimit}s</span></div><p class="text-xs font-bold text-slate-800 line-clamp-2">${idx + 1}. ${escapeHtml(q.question)}</p><p class="text-[11px] text-slate-500 mt-1">Answer: <strong class="text-emerald-700">${escapeHtml(answerPreview)}</strong></p></div><div class="flex items-center gap-1 shrink-0"><button data-edit="${idx}" class="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700">Edit</button><button data-del="${idx}" class="px-2 py-1 rounded bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600">Del</button></div></div>`;
-        }).join('');
-        container.querySelectorAll('[data-edit]').forEach((btn) => { btn.onclick = () => openQuestionEditor(Number(btn.dataset.edit)); });
-        container.querySelectorAll('[data-del]').forEach((btn) => {
-          btn.onclick = () => { state.questions.splice(Number(btn.dataset.del), 1); renderQuestionsList(); updateStageButtons(); };
-        });
-      }
-
-      function setEditorMode(mode) {
-        if (el('qModeInput')) el('qModeInput').value = mode;
-        document.querySelectorAll('#editorModeSelector .eh-mode-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === mode));
-        const isMcq = mode === 'mcq';
-        if (el('mcqFields')) el('mcqFields').classList.toggle('hidden', !isMcq);
-        if (el('textAnswerFields')) el('textAnswerFields').classList.toggle('hidden', isMcq);
-      }
-
-      function openQuestionEditor(index = -1) {
-        const form = el('questionEditorForm');
-        if (!form) return;
-        form.classList.remove('hidden');
-        el('editQuestionIndex').value = String(index);
-        if (index >= 0 && state.questions[index]) {
-          const q = state.questions[index];
-          setEditorMode(q.type || 'mcq');
-          el('qTextInput').value = q.question || '';
-          el('qOpt0').value = q.options?.[0] || ''; el('qOpt1').value = q.options?.[1] || '';
-          el('qOpt2').value = q.options?.[2] || ''; el('qOpt3').value = q.options?.[3] || '';
-          el('qCorrectSelect').value = String(q.correctIndex || 0);
-          el('qAnswerTextInput').value = q.targetAnswer || '';
-          el('qTimeInput').value = String(q.timeLimit || 20);
-        } else {
-          setEditorMode('mcq');
-          el('qTextInput').value = ''; el('qOpt0').value = ''; el('qOpt1').value = '';
-          el('qOpt2').value = ''; el('qOpt3').value = ''; el('qCorrectSelect').value = '0';
-          el('qAnswerTextInput').value = ''; el('qTimeInput').value = '20';
-        }
-      }
-
-      function saveQuestionFromEditor() {
-        const idx = Number(el('editQuestionIndex').value);
-        const type = el('qModeInput').value || 'mcq';
-        const question = el('qTextInput').value.trim();
-        const timeLimit = Math.max(5, Math.min(90, Number(el('qTimeInput').value) || 20));
-        if (!question) { showToast('Please enter a question prompt.', 'warning'); return; }
-        let obj = type === 'mcq'
-          ? { type, question, options: [el('qOpt0').value.trim() || 'Option A', el('qOpt1').value.trim() || 'Option B', el('qOpt2').value.trim() || 'Option C', el('qOpt3').value.trim() || 'Option D'], correctIndex: Number(el('qCorrectSelect').value), timeLimit }
-          : { type, question, targetAnswer: el('qAnswerTextInput').value.trim(), timeLimit };
-        if (type !== 'mcq' && !obj.targetAnswer) { showToast('Please enter the target answer.', 'warning'); return; }
-        if (idx >= 0) state.questions[idx] = obj; else state.questions.push(obj);
-        el('questionEditorForm').classList.add('hidden');
-        renderQuestionsList(); updateStageButtons(); showToast('Question saved!', 'success');
-      }
-
-      function getSavedSets() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_SETS) || '[]'); } catch (e) { return []; }
-      }
-
-      function renderSavedSets() {
-        const container = el('savedSetsList');
-        if (!container) return;
-        const sets = getSavedSets();
-        if (sets.length === 0) { container.innerHTML = '<p class="text-xs text-slate-400">No saved sets yet.</p>'; return; }
-        container.innerHTML = sets.map((s, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${escapeHtml(s.name)}</p><p class="text-[10px] text-slate-400">${s.questions.length} questions</p></div><div class="flex items-center gap-1 shrink-0"><button data-load-set="${i}" class="px-2 py-1 rounded bg-navy-950 text-white font-bold">Load</button><button data-del-set="${i}" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold border border-rose-200">Del</button></div></div>`).join('');
-        container.querySelectorAll('[data-load-set]').forEach((btn) => {
-          btn.onclick = () => {
-            const set = getSavedSets()[Number(btn.dataset.loadSet)];
-            if (set && Array.isArray(set.questions)) {
-              state.questions = set.questions.map((q) => ({ ...q, options: q.options ? [...q.options] : undefined }));
-              renderQuestionsList(); updateStageButtons(); showToast(`Loaded "${set.name}"`, 'success');
-            }
-          };
-        });
-        container.querySelectorAll('[data-del-set]').forEach((btn) => {
-          btn.onclick = () => {
-            const updated = getSavedSets(); updated.splice(Number(btn.dataset.delSet), 1);
-            localStorage.setItem(STORAGE_KEYS.SAVED_SETS, JSON.stringify(updated)); renderSavedSets();
-          };
-        });
-      }
-
-      function buildLocalFallbackQuestions(theme, level, count, mode) {
-        const pool = [
-          { type: 'mcq', question: `[${level}] Choose the best phrase related to "${theme}":`, options: ['I have learned a lot', 'I learned yesterday', 'I learning now', 'I am learn'], correctIndex: 0, timeLimit: 15 },
-          { type: 'jumbled_word', question: 'Unscramble the letters to form an English word:', targetAnswer: 'PRACTICE', timeLimit: 25 },
-          { type: 'jumbled_sentence', question: 'Arrange the words into a correct sentence:', targetAnswer: 'English opens many doors around the world', timeLimit: 30 },
-          { type: 'type_in', question: 'Type the past tense of the verb "write":', targetAnswer: 'wrote', timeLimit: 20 }
-        ];
-        const allowed = mode === 'mixed' ? ['mcq', 'jumbled_word', 'jumbled_sentence', 'type_in'] : [mode];
-        return Array.from({ length: count }, (_, i) => {
-          const t = pool.find((p) => p.type === allowed[i % allowed.length]) || pool[0];
-          return { ...t, options: t.options ? [...t.options] : undefined };
-        });
-      }
-
-      async function generateAiQuestions() {
-        const theme = el('aiTheme').value.trim() || 'Everyday English';
-        const level = el('aiLevel').value;
-        const count = Math.max(1, Math.min(12, Number(el('aiCount').value) || 4));
-        const mode = el('aiMode').value || 'mixed';
-        state.questions = buildLocalFallbackQuestions(theme, level, count, mode);
-        renderQuestionsList(); updateStageButtons();
-        showToast(`Loaded ${state.questions.length} questions for "${theme}".`, 'success');
+        container.innerHTML = state.questions.map((q, idx) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="font-bold text-slate-500">${(MODE_META[q.type || 'mcq'] || MODE_META.mcq).label}</span><p class="font-bold text-slate-800 mt-0.5">${idx + 1}. ${escapeHtml(q.question)}</p></div>`).join('');
       }
 
       function switchMode(mode, prefillCode = '') {
         state.mode = mode;
         if (mode === 'student') {
-          el('hostView').classList.add('hidden');
-          el('studentView').classList.remove('hidden');
-          el('switchToStudentBtn').classList.add('hidden');
+          el('hostView').classList.add('hidden'); el('studentView').classList.remove('hidden'); el('switchToStudentBtn').classList.add('hidden');
           if (prefillCode) el('studentRoomInput').value = prefillCode.toUpperCase();
         } else {
-          el('studentView').classList.add('hidden');
-          el('hostView').classList.remove('hidden');
-          el('switchToStudentBtn').classList.remove('hidden');
+          el('studentView').classList.add('hidden'); el('hostView').classList.remove('hidden'); el('switchToStudentBtn').classList.remove('hidden');
         }
       }
 
       function studentJoinGame() {
         const code = el('studentRoomInput').value.trim().toUpperCase();
         const name = el('studentNameInput').value.trim();
-        if (!code || code.length < 4) { showToast('Enter a valid room code.', 'warning'); return; }
-        if (!name) { showToast('Enter your name to join.', 'warning'); return; }
-
-        state.roomCode = code;
-        state.studentName = name;
-        el('studentHeaderName').textContent = name;
-        el('studentHeaderRoom').textContent = code;
-        el('studentJoinCard').classList.add('hidden');
-        el('studentPlayCard').classList.remove('hidden');
-
+        if (!code || !name) return;
+        state.roomCode = code; state.studentName = name;
+        el('studentHeaderName').textContent = name; el('studentHeaderRoom').textContent = code;
+        el('studentJoinCard').classList.add('hidden'); el('studentPlayCard').classList.remove('hidden');
         if (db) {
-          db.ref(`rooms/${code}/players/${state.studentId}`).set({
-            id: state.studentId,
-            name,
-            joinedAt: Date.now(),
-            score: 0,
-            streak: 0,
-            totalResponseMs: 0,
-            correctCount: 0,
-            lastAward: 0,
-            lastCorrect: false
-          }).catch((err) => console.warn('Firebase join error:', err));
+          db.ref(`rooms/${code}/players/${state.studentId}`).set({ id: state.studentId, name, joinedAt: Date.now(), score: 0, streak: 0, totalResponseMs: 0, correctCount: 0, lastAward: 0, lastCorrect: false }).catch(() => {});
           attachStudentFirebaseListener(code);
         }
-
-        if (state.syncChannel) {
-          state.syncChannel.postMessage({ type: 'STUDENT_JOIN', roomCode: code, playerId: state.studentId, name });
-        }
-
-        try {
-          const cached = localStorage.getItem(STORAGE_KEYS.LIVE_ROOM_PREFIX + code);
-          if (cached) applyStudentRoomState(JSON.parse(cached));
-        } catch (e) {}
+        if (state.syncChannel) state.syncChannel.postMessage({ type: 'STUDENT_JOIN', roomCode: code, playerId: state.studentId, name });
       }
 
       function applyStudentRoomState(data) {
@@ -1388,141 +635,71 @@
         }
         const area = el('studentDynamicArea');
         if (!area) return;
-
         if (data.status === 'lobby' || data.status === 'idle') {
           state.hasAnsweredCurrent = false;
-          area.innerHTML = `<div class="animate-pop"><div class="text-4xl mb-3">🎓</div><h3 class="font-display font-extrabold text-xl text-navy-950">You're in!</h3><p class="text-sm text-slate-500 mt-1">Watch the teacher's screen for Question 1.</p></div>`;
+          area.innerHTML = `<h3 class="font-display font-extrabold text-xl text-navy-950">You're in!</h3><p class="text-sm text-slate-500 mt-1">Waiting for host to start...</p>`;
           return;
         }
-
         if (data.status === 'question' && data.currentQuestion) {
-          if (state.currentIndex !== data.currentIndex) {
-            state.currentIndex = data.currentIndex;
-            state.hasAnsweredCurrent = Boolean(data.answers?.[state.studentId]);
-          }
+          if (state.currentIndex !== data.currentIndex) { state.currentIndex = data.currentIndex; state.hasAnsweredCurrent = Boolean(data.answers?.[state.studentId]); }
           if (state.hasAnsweredCurrent) {
-            area.innerHTML = `<div class="animate-pop"><div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mb-3">✓</div><h3 class="font-display font-extrabold text-xl text-navy-950">Answer Locked In!</h3><p class="text-sm text-slate-500 mt-1">Waiting for other students...</p></div>`;
+            area.innerHTML = `<h3 class="font-display font-extrabold text-xl text-navy-950">Answer Locked In!</h3><p class="text-sm text-slate-500 mt-1">Waiting for reveal...</p>`;
             return;
           }
-
           const q = data.currentQuestion;
-          const qType = q.type || 'mcq';
-          const modeMeta = MODE_META[qType] || MODE_META.mcq;
-
-          function submitStudentAnswer(answerPayload) {
+          const sendAns = (answerPayload) => {
             state.hasAnsweredCurrent = true;
             const submittedAt = Date.now();
-            if (db) {
-              db.ref(`rooms/${state.roomCode}/answers/${state.studentId}`).set({
-                answerPayload,
-                submittedAt
-              }).catch(() => {});
-            }
-            if (state.syncChannel) {
-              state.syncChannel.postMessage({ type: 'STUDENT_ANSWER', roomCode: state.roomCode, playerId: state.studentId, answerPayload, submittedAt });
-            }
-            area.innerHTML = `<div class="animate-pop"><div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mb-3">✓</div><h3 class="font-display font-extrabold text-xl text-navy-950">Answer Sent!</h3><p class="text-sm text-slate-500 mt-1">Waiting for reveal...</p></div>`;
-          }
-
-          if (qType === 'mcq') {
-            area.innerHTML = `<div class="w-full animate-pop"><div class="flex items-center justify-center gap-2 mb-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Q${data.currentIndex + 1} / ${data.totalQuestions}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${modeMeta.badge}">${modeMeta.label}</span></div><h3 class="font-display font-bold text-base text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, idx) => `<button data-ans="${idx}" class="eh-answer-card btn-3d ${SHAPES[idx].btnClass} cursor-pointer"><span class="text-xl mr-2.5 opacity-90 shrink-0">${SHAPES[idx].symbol}</span><span class="text-sm leading-snug">${escapeHtml(opt)}</span></button>`).join('')}</div></div>`;
-            area.querySelectorAll('[data-ans]').forEach((btn) => { btn.onclick = () => submitStudentAnswer({ optionIndex: Number(btn.dataset.ans) }); });
-          } else if (qType === 'jumbled_word' || qType === 'jumbled_sentence') {
-            const isWord = qType === 'jumbled_word';
-            const tiles = Array.isArray(q.tiles) ? q.tiles : [];
-            const selectedIndices = [];
-            const renderTileGame = () => {
-              const builtAnswer = isWord ? selectedIndices.map((i) => tiles[i].value).join('') : selectedIndices.map((i) => tiles[i].value).join(' ');
-              area.innerHTML = `<div class="w-full animate-pop"><div class="flex items-center justify-center gap-2 mb-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Q${data.currentIndex + 1} / ${data.totalQuestions}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${modeMeta.badge}">${modeMeta.label}</span></div><h3 class="font-display font-bold text-base text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="min-h-[60px] p-3 mb-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex flex-wrap items-center justify-center gap-2">${selectedIndices.length === 0 ? `<span class="text-xs text-slate-400 font-semibold">Tap ${isWord ? 'letters' : 'words'} below in order...</span>` : selectedIndices.map((tileIdx, pos) => `<button type="button" data-unpick="${pos}" class="eh-tile eh-tile-selected">${escapeHtml(tiles[tileIdx].value)}</button>`).join('')}</div><div class="flex flex-wrap justify-center gap-2 mb-5">${tiles.map((t, idx) => `<button type="button" data-pick="${idx}" ${selectedIndices.includes(idx) ? 'disabled' : ''} class="eh-tile">${escapeHtml(t.value)}</button>`).join('')}</div><div class="eh-action-grid-3"><button type="button" id="tileUndoBtn" class="rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Undo</button><button type="button" id="tileClearBtn" class="rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Clear</button><button type="button" id="tileSubmitBtn" ${selectedIndices.length === 0 ? 'disabled' : ''} class="rounded-xl bg-navy-950 disabled:opacity-40 text-warm-400 font-bold text-xs">Submit</button></div></div>`;
-              area.querySelectorAll('[data-pick]').forEach((btn) => { btn.onclick = () => { const idx = Number(btn.dataset.pick); if (!selectedIndices.includes(idx)) { selectedIndices.push(idx); renderTileGame(); } }; });
-              area.querySelectorAll('[data-unpick]').forEach((btn) => { btn.onclick = () => { selectedIndices.splice(Number(btn.dataset.unpick), 1); renderTileGame(); }; });
-              el('tileUndoBtn').onclick = () => { selectedIndices.pop(); renderTileGame(); };
-              el('tileClearBtn').onclick = () => { selectedIndices.length = 0; renderTileGame(); };
-              el('tileSubmitBtn').onclick = () => submitStudentAnswer({ textAnswer: builtAnswer });
-            };
-            renderTileGame();
+            if (db) db.ref(`rooms/${state.roomCode}/answers/${state.studentId}`).set({ answerPayload, submittedAt }).catch(() => {});
+            area.innerHTML = `<h3 class="font-display font-extrabold text-xl text-navy-950">Answer Sent!</h3>`;
+          };
+          if ((q.type || 'mcq') === 'mcq') {
+            area.innerHTML = `<div class="w-full"><h3 class="font-display font-bold text-base text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, i) => `<button data-ans="${i}" class="eh-answer-card btn-3d ${SHAPES[i].btnClass}">${SHAPES[i].symbol} ${escapeHtml(opt)}</button>`).join('')}</div></div>`;
+            area.querySelectorAll('[data-ans]').forEach((btn) => { btn.onclick = () => sendAns({ optionIndex: Number(btn.dataset.ans) }); });
           } else {
-            area.innerHTML = `<div class="w-full animate-pop"><div class="flex items-center justify-center gap-2 mb-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Q${data.currentIndex + 1} / ${data.totalQuestions}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${modeMeta.badge}">${modeMeta.label}</span></div><h3 class="font-display font-bold text-base text-navy-950 mb-4">${escapeHtml(q.question)}</h3><form id="typeInForm" class="space-y-3"><input id="typeInInput" type="text" autocomplete="off" placeholder="Type your answer here..." class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-navy-950 text-center font-bold text-base outline-none" /><button type="submit" class="w-full h-12 rounded-xl bg-navy-950 hover:bg-navy-800 text-warm-400 font-display font-bold text-base shadow transition">Submit Answer</button></form></div>`;
-            el('typeInForm').onsubmit = (e) => { e.preventDefault(); const val = el('typeInInput').value.trim(); if (!val) return; submitStudentAnswer({ textAnswer: val }); };
+            area.innerHTML = `<form id="stuForm" class="w-full space-y-3"><h3 class="font-display font-bold text-base text-navy-950">${escapeHtml(q.question)}</h3><input id="stuAnsInput" type="text" placeholder="Type your answer..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-center font-bold outline-none" /><button type="submit" class="w-full h-12 rounded-xl bg-navy-950 text-warm-400 font-bold">Submit Answer</button></form>`;
+            el('stuForm').onsubmit = (e) => { e.preventDefault(); const v = el('stuAnsInput').value.trim(); if (v) sendAns({ textAnswer: v }); };
           }
           return;
         }
-
-        if (data.status === 'reveal') {
-          const myAns = data.answers?.[state.studentId];
-          const ok = myAns && myAns.isCorrect;
-          area.innerHTML = `<div class="animate-pop"><div class="w-16 h-16 mx-auto rounded-2xl ${ok ? 'bg-emerald-500' : 'bg-rose-500'} text-white flex items-center justify-center text-3xl font-extrabold mb-3 shadow">${ok ? '✓' : '✕'}</div><h3 class="font-display font-extrabold text-2xl ${ok ? 'text-emerald-700' : 'text-rose-600'}">${ok ? 'Correct!' : 'Not quite!'}</h3><p class="text-sm font-bold text-slate-700 mt-2">${ok ? `+${myAns.awardedPoints} points &bull; Streak ${me?.streak || 1}` : '+0 points &bull; Streak reset'}</p></div>`;
-          return;
-        }
-
-        if (data.status === 'leaderboard' || data.status === 'podium') {
-          const list = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
-          const myRank = list.findIndex((p) => p.id === state.studentId) + 1;
-          area.innerHTML = `<div class="animate-pop w-full"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-1">${data.status === 'podium' ? 'Final Results' : 'Standings'}</h3><p class="text-sm text-slate-500 mb-4">${myRank > 0 ? `You are ranked <strong>#${myRank}</strong>` : ''}</p><div class="space-y-2 text-left">${list.slice(0, 5).map((p, i) => `<div class="flex items-center justify-between px-3.5 py-2 rounded-xl ${p.id === state.studentId ? 'bg-amber-50 border border-amber-300' : 'bg-slate-50 border border-slate-200'} text-sm"><span class="font-bold text-slate-800">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score} pts</span></div>`).join('')}</div></div>`;
-        }
+        const ranked = Object.values(data.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+        area.innerHTML = `<div class="w-full"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">Final Results</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
       }
 
-      if (el('createRoomBtn')) el('createRoomBtn').onclick = createRoom;
-      if (el('copyLinkBtn')) el('copyLinkBtn').onclick = () => { if (!state.roomCode) return; copyText(buildJoinUrl(state.roomCode)); showToast('Student join link copied!', 'success'); };
-      if (el('btnStartLobby')) el('btnStartLobby').onclick = startLobby;
-      if (el('btnLaunchQuestion')) el('btnLaunchQuestion').onclick = () => launchQuestion();
-      if (el('btnEndReveal')) el('btnEndReveal').onclick = endAndReveal;
-      if (el('btnShowLeaderboard')) el('btnShowLeaderboard').onclick = showLeaderboard;
-      if (el('btnNextQuestion')) el('btnNextQuestion').onclick = nextQuestion;
-      if (el('btnFinalPodium')) el('btnFinalPodium').onclick = showFinalPodium;
-      if (el('btnResetRoom')) el('btnResetRoom').onclick = resetRoom;
-      if (el('addDemoPlayerBtn')) el('addDemoPlayerBtn').onclick = () => {
-        if (!state.roomCode) createRoom();
-        const names = ['Alya', 'Budi', 'Citra', 'Dimas', 'Eka', 'Fajar'];
-        const name = names[Math.floor(Math.random() * names.length)] + ' #' + (Object.keys(state.players).length + 1);
-        const id = 'demo_' + Math.random().toString(36).slice(2, 7);
-        state.players[id] = { id, name, joinedAt: Date.now(), score: 0, streak: 0, totalResponseMs: 0, correctCount: 0, lastAward: 0, lastCorrect: false };
-        if (db) db.ref(`rooms/${state.roomCode}/players/${id}`).set(state.players[id]).catch(() => {});
-        renderHostPlayers(); renderStage(); broadcastRoomState();
+      el('createRoomBtn').onclick = createRoom;
+      el('copyLinkBtn').onclick = () => { if (state.roomCode) navigator.clipboard?.writeText(buildJoinUrl(state.roomCode)).catch(() => {}); };
+      el('btnStartLobby').onclick = () => { state.status = 'lobby'; renderStage(); broadcastRoomState(); };
+      el('btnLaunchQuestion').onclick = () => launchQuestion();
+      el('btnEndReveal').onclick = endAndReveal;
+      el('btnShowLeaderboard').onclick = showLeaderboard;
+      el('btnNextQuestion').onclick = nextQuestion;
+      el('btnFinalPodium').onclick = showFinalPodium;
+      el('btnResetRoom').onclick = resetRoom;
+      el('generateAiBtn').onclick = () => {
+        const theme = el('aiTheme').value.trim() || 'English';
+        const count = Math.max(1, Math.min(12, Number(el('aiCount').value) || 4));
+        state.questions = Array.from({ length: count }, (_, i) => ({ ...DEFAULT_QUESTIONS[i % DEFAULT_QUESTIONS.length], question: `[${theme}] ` + DEFAULT_QUESTIONS[i % DEFAULT_QUESTIONS.length].question }));
+        renderQuestionsList(); showToast(`Loaded ${count} questions.`, 'success');
       };
-      if (el('generateAiBtn')) el('generateAiBtn').onclick = generateAiQuestions;
-      document.querySelectorAll('#bulkModeSelector .eh-mode-btn').forEach((btn) => { btn.onclick = () => setBulkMode(btn.dataset.bulkMode); });
-      if (el('bulkQuestionsInput')) el('bulkQuestionsInput').oninput = updateBulkMatchBadge;
-      if (el('bulkAnswersInput')) el('bulkAnswersInput').oninput = updateBulkMatchBadge;
-      if (el('insertExampleBtn')) el('insertExampleBtn').onclick = () => {
-        el('bulkQuestionsInput').value = 'What is the past participle of "go"?\nA) went\nB) gone\nC) going\nD) goes';
-        el('bulkAnswersInput').value = 'B';
-        updateBulkMatchBadge();
-      };
-      if (el('pasteAppendBtn')) el('pasteAppendBtn').onclick = () => { const items = buildQuestionsFromDualPaste(); if (!items) return; state.questions.push(...items); el('bulkQuestionsInput').value = ''; el('bulkAnswersInput').value = ''; updateBulkMatchBadge(); renderQuestionsList(); updateStageButtons(); };
-      if (el('pasteReplaceBtn')) el('pasteReplaceBtn').onclick = () => { const items = buildQuestionsFromDualPaste(); if (!items) return; state.questions = items; el('bulkQuestionsInput').value = ''; el('bulkAnswersInput').value = ''; updateBulkMatchBadge(); renderQuestionsList(); updateStageButtons(); };
-      if (el('openAddQuestionBtn')) el('openAddQuestionBtn').onclick = () => openQuestionEditor(-1);
-      if (el('saveQuestionBtn')) el('saveQuestionBtn').onclick = saveQuestionFromEditor;
-      if (el('cancelQuestionBtn')) el('cancelQuestionBtn').onclick = () => el('questionEditorForm').classList.add('hidden');
-      document.querySelectorAll('#editorModeSelector .eh-mode-btn').forEach((btn) => { btn.onclick = () => setEditorMode(btn.dataset.mode); });
-      if (el('saveSetBtn')) el('saveSetBtn').onclick = () => {
-        const name = el('setNameInput').value.trim();
-        if (!name || state.questions.length === 0) return;
-        const sets = getSavedSets(); sets.unshift({ name, questions: state.questions });
-        localStorage.setItem(STORAGE_KEYS.SAVED_SETS, JSON.stringify(sets)); el('setNameInput').value = ''; renderSavedSets();
-      };
-      if (el('switchToStudentBtn')) el('switchToStudentBtn').onclick = () => switchMode('student', state.roomCode);
-      if (el('backToHostBtn')) el('backToHostBtn').onclick = () => switchMode('host');
-      if (el('studentJoinBtn')) el('studentJoinBtn').onclick = studentJoinGame;
+      el('switchToStudentBtn').onclick = () => switchMode('student', state.roomCode);
+      el('backToHostBtn').onclick = () => switchMode('host');
+      el('studentJoinBtn').onclick = studentJoinGame;
 
-      const params = new URLSearchParams(window.location.search);
-      const joinCode = params.get('join');
-      setBulkMode('mcq'); renderQuestionsList(); renderSavedSets(); updateStageButtons();
+      const joinCode = new URLSearchParams(window.location.search).get('join');
+      renderQuestionsList(); renderHostPlayers(); renderStage();
       if (joinCode) switchMode('student', joinCode); else switchMode('host');
     })();
   </script>
 
   <script>
     (function () {
-      const params = new URLSearchParams(window.location.search);
-      const isStudentJoin = params.has("join");
+      const isStudentJoin = new URLSearchParams(window.location.search).has("join");
       function lockHostControls() {
-        document.querySelectorAll("a, button").forEach((el) => {
-          if (el.dataset.eh101Guarded) return;
-          const text = (el.textContent || "").trim().toLowerCase();
-          if (!text.includes("back to host control panel")) return;
-          el.dataset.eh101Guarded = "1";
-          if (isStudentJoin) el.remove();
+        document.querySelectorAll("a, button").forEach((node) => {
+          if (node.dataset.eh101Guarded) return;
+          if (!(node.textContent || "").trim().toLowerCase().includes("back to host control panel")) return;
+          node.dataset.eh101Guarded = "1";
+          if (isStudentJoin) node.remove();
         });
       }
       lockHostControls();
