@@ -2115,6 +2115,58 @@ For "type_in": provide "question" (clear prompt expecting one short word/phrase)
         switchMode('host');
       }
     })();
-  </script>
+  </script><script>
+  window.EH101_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCQ1LvOo6fnBsRacV3Pa2doD497LoS91Q0",
+    authDomain: "eh101-livequiz.firebaseapp.com",
+    databaseURL: "https://eh101-livequiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "eh101-livequiz",
+    storageBucket: "eh101-livequiz.firebasestorage.app",
+    messagingSenderId: "1092056380661",
+    appId: "1:1092056380661:web:f0dd1036b0168a301001bc"
+  };
+
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const isStudentJoin = params.has("join");
+    const TEACHER_PIN = "1010";
+
+    function lockHostControls() {
+      document.querySelectorAll("a, button").forEach((el) => {
+        if (el.dataset.eh101Guarded) return;
+        const text = (el.textContent || "").trim().toLowerCase();
+        if (!text.includes("back to host control panel")) return;
+
+        el.dataset.eh101Guarded = "1";
+        if (isStudentJoin) {
+          el.remove();
+          return;
+        }
+
+        el.addEventListener(
+          "click",
+          (e) => {
+            if (sessionStorage.getItem("eh101_host_unlocked") === "1") return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const pin = window.prompt("Enter teacher PIN:");
+            if (pin === TEACHER_PIN) {
+              sessionStorage.setItem("eh101_host_unlocked", "1");
+              el.click();
+            }
+          },
+          true
+        );
+      });
+    }
+
+    lockHostControls();
+    new MutationObserver(lockHostControls).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  })();
+</script>
+
 </body>
 </html>
