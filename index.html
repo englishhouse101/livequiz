@@ -169,24 +169,18 @@
     <aside class="lg:col-span-5 flex flex-col gap-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="font-display font-bold text-navy-950 text-base">Generate Questions (Bank)</h2>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">A1-C2 + Science</span>
+          <h2 class="font-display font-bold text-navy-950 text-base">Generate Questions (AI)</h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">Gemini + Bank</span>
         </div>
         <div class="space-y-3">
-          <select id="aiTheme" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
-            <option value="all" selected>All Topics (Grammar + Vocab + Science)</option>
-            <option value="grammar">Grammar (A1-C2)</option>
-            <option value="vocabulary">Vocabulary (A1-C2)</option>
-            <option value="science">Basic Science</option>
-            <option value="present_simple">Present Simple</option>
-            <option value="past_vs_present_perfect">Past Simple vs Present Perfect</option>
-          </select>
+          <input id="geminiApiKeyInput" type="password" placeholder="Gemini API key (saved locally in browser)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none" />
+          <input id="aiTheme" type="text" value="Present Simple" placeholder="Topic (e.g. Present Simple, Volcanoes, C1 Inversion)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
           <div class="grid grid-cols-2 gap-3">
             <select id="aiLevel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
               <option value="ALL">All Levels (A1-C2)</option>
               <option value="A1">A1 Beginner</option>
               <option value="A2">A2 Elementary</option>
-              <option value="B1">B1 Intermediate</option>
+              <option value="B1" selected>B1 Intermediate</option>
               <option value="B2">B2 Upper-Intermediate</option>
               <option value="C1">C1 Advanced</option>
               <option value="C2">C2 Proficient</option>
@@ -287,59 +281,19 @@
         type_in: { label: 'Type In', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
       };
 
-      // Local Topic Bank: Grammar (A1-C2), Vocabulary (A1-C2), Basic Science, All 4 Modes
       const TOPIC_BANK = [
-        // Grammar MCQ (A1-C2)
         { category: 'grammar', level: 'A1', type: 'mcq', question: '[A1] She ___ to school every morning.', options: ['go', 'goes', 'going', 'gone'], correctIndex: 1, timeLimit: 20 },
         { category: 'grammar', level: 'A2', type: 'mcq', question: '[A2] We ___ to Bali last holiday.', options: ['go', 'went', 'gone', 'are going'], correctIndex: 1, timeLimit: 20 },
         { category: 'grammar', level: 'B1', type: 'mcq', question: '[B1] I have lived in Tangerang ___ 2020.', options: ['for', 'since', 'during', 'at'], correctIndex: 1, timeLimit: 20 },
         { category: 'grammar', level: 'B2', type: 'mcq', question: '[B2] If I ___ more time, I would learn Japanese.', options: ['have', 'will have', 'had', 'would have'], correctIndex: 2, timeLimit: 25 },
         { category: 'grammar', level: 'C1', type: 'mcq', question: '[C1] Not only ___ late, but he also forgot his notes.', options: ['he arrived', 'did he arrive', 'he has arrived', 'arrived he'], correctIndex: 1, timeLimit: 25 },
         { category: 'grammar', level: 'C2', type: 'mcq', question: '[C2] Hardly had she finished speaking ___ the audience applauded.', options: ['than', 'when', 'that', 'while'], correctIndex: 1, timeLimit: 25 },
-
-        // Vocabulary MCQ (A1-C2)
-        { category: 'vocabulary', level: 'A1', type: 'mcq', question: '[A1] Which word means the opposite of "expensive"?', options: ['cheap', 'heavy', 'fast', 'tall'], correctIndex: 0, timeLimit: 20 },
-        { category: 'vocabulary', level: 'A2', type: 'mcq', question: '[A2] Where do you go to borrow books?', options: ['bakery', 'library', 'pharmacy', 'stadium'], correctIndex: 1, timeLimit: 20 },
-        { category: 'vocabulary', level: 'B1', type: 'mcq', question: '[B1] She felt very ___ before her job interview.', options: ['anxious', 'delicious', 'hollow', 'triangular'], correctIndex: 0, timeLimit: 20 },
-        { category: 'vocabulary', level: 'B2', type: 'mcq', question: '[B2] If you "put off" a meeting, what do you do?', options: ['cancel it forever', 'postpone it', 'start it early', 'attend online'], correctIndex: 1, timeLimit: 25 },
-        { category: 'vocabulary', level: 'C1', type: 'mcq', question: '[C1] Which word describes a fluent, persuasive speaker?', options: ['hesitant', 'articulate', 'indifferent', 'obscure'], correctIndex: 1, timeLimit: 25 },
-        { category: 'vocabulary', level: 'C2', type: 'mcq', question: '[C2] A "ubiquitous" technology is one that is:', options: ['rare', 'found everywhere', 'obsolete', 'overcomplicated'], correctIndex: 1, timeLimit: 25 },
-
-        // Basic Science MCQ
-        { category: 'science', level: 'A1', type: 'mcq', question: '[Biology] Which process do plants use to make food using sunlight?', options: ['respiration', 'photosynthesis', 'evaporation', 'digestion'], correctIndex: 1, timeLimit: 20 },
-        { category: 'science', level: 'A2', type: 'mcq', question: '[Chemistry] At room temperature, water is a:', options: ['solid', 'liquid', 'gas', 'plasma'], correctIndex: 1, timeLimit: 20 },
+        { category: 'vocabulary', level: 'A1', type: 'mcq', question: '[A1] Opposite of "expensive":', options: ['cheap', 'heavy', 'fast', 'tall'], correctIndex: 0, timeLimit: 20 },
+        { category: 'vocabulary', level: 'B1', type: 'mcq', question: '[B1] She felt ___ before her interview.', options: ['anxious', 'delicious', 'hollow', 'triangular'], correctIndex: 0, timeLimit: 20 },
         { category: 'science', level: 'B1', type: 'mcq', question: '[Physics] Which force pulls objects toward Earth?', options: ['friction', 'magnetism', 'gravity', 'buoyancy'], correctIndex: 2, timeLimit: 20 },
-        { category: 'science', level: 'B1', type: 'mcq', question: '[Earth Science] Liquid water turning into vapor is called:', options: ['condensation', 'precipitation', 'evaporation', 'freezing'], correctIndex: 2, timeLimit: 20 },
-        { category: 'science', level: 'B2', type: 'mcq', question: '[Astronomy] Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Mercury'], correctIndex: 1, timeLimit: 20 },
-        { category: 'science', level: 'B2', type: 'mcq', question: '[Science Method] The factor you deliberately change is the:', options: ['control', 'independent variable', 'dependent variable', 'hypothesis'], correctIndex: 1, timeLimit: 25 },
-
-        // Jumbled Words
         { category: 'vocabulary', level: 'A1', type: 'jumbled_word', question: '[A1] Unscramble this daily meal:', targetAnswer: 'BREAKFAST', timeLimit: 30 },
-        { category: 'vocabulary', level: 'A1', type: 'jumbled_word', question: '[A1] Unscramble this family member:', targetAnswer: 'BROTHER', timeLimit: 30 },
-        { category: 'grammar', level: 'A2', type: 'jumbled_word', question: '[A2] Unscramble this past verb:', targetAnswer: 'BOUGHT', timeLimit: 30 },
-        { category: 'vocabulary', level: 'B1', type: 'jumbled_word', question: '[B1] Unscramble this travel document:', targetAnswer: 'PASSPORT', timeLimit: 30 },
-        { category: 'vocabulary', level: 'B2', type: 'jumbled_word', question: '[B2] Unscramble this verb meaning "delay":', targetAnswer: 'POSTPONE', timeLimit: 30 },
-        { category: 'vocabulary', level: 'C1', type: 'jumbled_word', question: '[C1] Unscramble this word meaning "clear speaker":', targetAnswer: 'ARTICULATE', timeLimit: 35 },
-        { category: 'vocabulary', level: 'C2', type: 'jumbled_word', question: '[C2] Unscramble this word meaning "short-lived":', targetAnswer: 'EPHEMERAL', timeLimit: 35 },
-        { category: 'science', level: 'B1', type: 'jumbled_word', question: '[Chemistry] Unscramble the center of an atom:', targetAnswer: 'NUCLEUS', timeLimit: 30 },
-        { category: 'science', level: 'B1', type: 'jumbled_word', question: '[Physics] Unscramble the force on Earth:', targetAnswer: 'GRAVITY', timeLimit: 30 },
-
-        // Jumbled Sentences
         { category: 'grammar', level: 'A1', type: 'jumbled_sentence', question: '[A1] Put the Present Simple sentence in order:', targetAnswer: 'She goes to school every morning', timeLimit: 35 },
-        { category: 'grammar', level: 'A2', type: 'jumbled_sentence', question: '[A2] Put the Past Simple sentence in order:', targetAnswer: 'We visited Bali last summer holiday', timeLimit: 35 },
-        { category: 'grammar', level: 'B1', type: 'jumbled_sentence', question: '[B1] Put the First Conditional in order:', targetAnswer: 'If it rains we will stay home', timeLimit: 35 },
-        { category: 'grammar', level: 'B2', type: 'jumbled_sentence', question: '[B2] Put the passive sentence in order:', targetAnswer: 'The new bridge was built last year', timeLimit: 35 },
-        { category: 'grammar', level: 'C1', type: 'jumbled_sentence', question: '[C1] Put the cleft sentence in order:', targetAnswer: 'What I need most is more practice', timeLimit: 40 },
-        { category: 'science', level: 'B1', type: 'jumbled_sentence', question: '[Biology] Put the science fact in order:', targetAnswer: 'Plants use sunlight to make their food', timeLimit: 35 },
-        { category: 'science', level: 'B1', type: 'jumbled_sentence', question: '[Earth Science] Put the water cycle fact in order:', targetAnswer: 'Evaporation turns liquid water into water vapor', timeLimit: 35 },
-
-        // Type In
-        { category: 'grammar', level: 'A2', type: 'type_in', question: '[A2] Type the past simple of "write":', targetAnswer: 'wrote', timeLimit: 25 },
-        { category: 'grammar', level: 'B1', type: 'type_in', question: '[B1] Type the past participle of "go":', targetAnswer: 'gone', timeLimit: 25 },
-        { category: 'grammar', level: 'A2', type: 'type_in', question: '[A2] Type the comparative form of "good":', targetAnswer: 'better', timeLimit: 25 },
-        { category: 'vocabulary', level: 'B1', type: 'type_in', question: '[B1] Opposite of "ancient":', targetAnswer: 'modern', timeLimit: 25 },
-        { category: 'science', level: 'A2', type: 'type_in', question: '[Biology] Gas humans breathe in to survive:', targetAnswer: 'oxygen', timeLimit: 25 },
-        { category: 'science', level: 'B1', type: 'type_in', question: '[Chemistry] Center of an atom:', targetAnswer: 'nucleus', timeLimit: 25 }
+        { category: 'grammar', level: 'A2', type: 'type_in', question: '[A2] Type the past simple of "write":', targetAnswer: 'wrote', timeLimit: 25 }
       ];
 
       const SHAPES = [
@@ -376,7 +330,7 @@
         toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-pop ${colors[type] || colors.info}`;
         toast.textContent = message;
         container.appendChild(toast);
-        setTimeout(() => toast.remove(), 2600);
+        setTimeout(() => toast.remove(), 3000);
       }
 
       function seededShuffle(items, seedStr) {
@@ -662,38 +616,73 @@
         container.innerHTML = state.questions.map((q, idx) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="font-bold text-slate-500">${(MODE_META[q.type || 'mcq'] || MODE_META.mcq).label}</span><p class="font-bold text-slate-800 mt-0.5">${idx + 1}. ${escapeHtml(q.question)}</p></div>`).join('');
       }
 
-      function generateFromBank() {
-        const topic = el('aiTheme').value;
+      async function generateQuestions() {
+        const topic = (el('aiTheme').value || 'English').trim();
         const level = el('aiLevel').value;
         const mode = el('aiMode').value;
         const count = Math.max(1, Math.min(30, Number(el('aiCount').value) || 10));
+        const keyInput = el('geminiApiKeyInput');
+        const apiKey = (keyInput?.value || localStorage.getItem('eh101_gemini_key') || '').trim();
+        if (apiKey) localStorage.setItem('eh101_gemini_key', apiKey);
 
-        let pool = TOPIC_BANK.slice();
-        if (topic === 'grammar' || topic === 'vocabulary' || topic === 'science') {
-          pool = pool.filter((q) => q.category === topic);
-        } else if (topic === 'present_simple') {
-          pool = pool.filter((q) => q.question.includes('[A1]') || q.type === 'jumbled_sentence');
-        } else if (topic === 'past_vs_present_perfect') {
-          pool = pool.filter((q) => q.level === 'A2' || q.level === 'B1' || q.type === 'type_in');
+        if (apiKey) {
+          try {
+            const prompt = [
+              `Create ${count} unique English House 101 live quiz questions.`,
+              `Topic: ${topic}. CEFR level: ${level}. Mode: ${mode}.`,
+              `Return ONLY a JSON array. Each item must have: type ("mcq" | "jumbled_word" | "jumbled_sentence" | "type_in"), question (string), timeLimit (number 20-40).`,
+              `For "mcq": include options (array of 4 strings) and correctIndex (0-3).`,
+              `For "jumbled_word", "jumbled_sentence", "type_in": include targetAnswer (string).`
+            ].join(' ');
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.questions = parsed.slice(0, count).map((q) => ({
+                type: q.type || 'mcq',
+                question: String(q.question || ''),
+                options: Array.isArray(q.options) ? q.options.slice(0, 4) : undefined,
+                correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
+                targetAnswer: q.targetAnswer ? String(q.targetAnswer) : undefined,
+                timeLimit: Number(q.timeLimit) || 25
+              }));
+              renderQuestionsList();
+              showToast(`Generated ${state.questions.length} AI questions.`, 'success');
+              return;
+            }
+          } catch (err) {
+            showToast(`AI failed (${err.message}); using local bank fallback.`, 'warning');
+          }
         }
 
-        if (level !== 'ALL') {
-          const levelFiltered = pool.filter((q) => q.level === level);
-          if (levelFiltered.length > 0) pool = levelFiltered;
+        const tiers = [
+          TOPIC_BANK.filter((q) => (level === 'ALL' || q.level === level) && (mode === 'mixed' || q.type === mode)),
+          TOPIC_BANK.filter((q) => mode === 'mixed' || q.type === mode),
+          TOPIC_BANK.slice()
+        ];
+        const picked = [];
+        const seen = new Set();
+        for (const tier of tiers) {
+          const shuffled = seededShuffle(tier, `${topic}_${level}_${mode}_${Date.now()}_${picked.length}`).map((x) => x.value);
+          for (const q of shuffled) {
+            if (picked.length >= count) break;
+            const key = q.question + '|' + (q.targetAnswer || '');
+            if (!seen.has(key)) { seen.add(key); picked.push({ ...q, options: q.options ? [...q.options] : undefined }); }
+          }
+          if (picked.length >= count) break;
         }
-        if (mode !== 'mixed') {
-          const modeFiltered = pool.filter((q) => q.type === mode);
-          if (modeFiltered.length > 0) pool = modeFiltered;
-        }
-        if (pool.length === 0) pool = TOPIC_BANK.slice();
-
-        const shuffled = seededShuffle(pool, `${topic}_${level}_${mode}_${Date.now()}`).map((x) => x.value);
-        state.questions = Array.from({ length: count }, (_, i) => {
-          const src = shuffled[i % shuffled.length];
-          return { ...src, options: src.options ? [...src.options] : undefined };
-        });
+        state.questions = picked;
         renderQuestionsList();
-        showToast(`Generated ${count} questions from bank.`, 'success');
+        showToast(`Loaded ${picked.length} bank questions (add Gemini key for AI).`, 'info');
       }
 
       function switchMode(mode, prefillCode = '') {
@@ -800,6 +789,14 @@
         area.innerHTML = `<div class="w-full"><h3 class="font-display font-extrabold text-2xl text-navy-950 mb-4">${data.status === 'reveal' ? 'Answer Revealed' : 'Final Results'}</h3><div class="space-y-2 text-left">${ranked.map((p, i) => `<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="font-bold">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display font-extrabold text-navy-950">${p.score || 0} pts</span></div>`).join('')}</div></div>`;
       }
 
+      const savedKey = localStorage.getItem('eh101_gemini_key');
+      if (savedKey && el('geminiApiKeyInput')) el('geminiApiKeyInput').value = savedKey;
+      el('geminiApiKeyInput')?.addEventListener('change', (e) => {
+        const val = e.target.value.trim();
+        if (val) localStorage.setItem('eh101_gemini_key', val);
+        else localStorage.removeItem('eh101_gemini_key');
+      });
+
       el('createRoomBtn').onclick = createRoom;
       el('copyLinkBtn').onclick = () => { if (state.roomCode) navigator.clipboard?.writeText(buildJoinUrl(state.roomCode)).catch(() => {}); };
       el('btnStartLobby').onclick = () => { state.status = 'lobby'; renderStage(); broadcastRoomState(); };
@@ -809,7 +806,7 @@
       el('btnNextQuestion').onclick = nextQuestion;
       el('btnFinalPodium').onclick = showFinalPodium;
       el('btnResetRoom').onclick = resetRoom;
-      el('generateAiBtn').onclick = generateFromBank;
+      el('generateAiBtn').onclick = generateQuestions;
       el('switchToStudentBtn').onclick = () => switchMode('student', state.roomCode);
       el('backToHostBtn').onclick = () => switchMode('host');
       el('studentJoinBtn').onclick = studentJoinGame;
