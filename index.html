@@ -96,7 +96,7 @@
           <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight tracking-tight">
             English House 101 <span class="text-warm-400 font-semibold">by Ahmad Dahlan (Alan)</span>
           </h1>
-          <p class="text-[11px] text-slate-300 leading-tight">Interactive Live Classroom Quiz &bull; Max 10 pts / question</p>
+          <p class="text-[11px] text-slate-300 leading-tight">Interactive Live Classroom Quiz &bull; Max 10 pts / question &bull; No Timer</p>
         </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -140,7 +140,7 @@
           </div>
           <div class="flex items-center gap-3 shrink-0">
             <span id="stageAnsweredBadge" class="px-3 py-1 rounded-full bg-navy-800 text-warm-400 font-bold text-xs border border-navy-700">0 / 0 Answered</span>
-            <span id="stageTimer" class="font-display font-extrabold text-xl tabular-nums text-white min-w-[36px] text-right">--</span>
+            <span id="stageTimer" class="font-display font-extrabold text-xl tabular-nums text-white min-w-[36px] text-right">&infin;</span>
           </div>
         </div>
         <div id="stageBody" class="p-6 min-h-[300px] flex flex-col items-center justify-center text-center bg-white"></div>
@@ -194,7 +194,11 @@
             <option value="jumbled_sentence">Jumbled Sentence</option>
             <option value="type_in">Type In</option>
           </select>
-          <button id="generateAiBtn" class="w-full h-11 rounded-xl bg-navy-950 hover:bg-navy-800 text-warm-400 font-bold text-sm transition">Generate Quiz Questions</button>
+          <button id="generateAiBtn" class="w-full h-11 rounded-xl bg-navy-950 hover:bg-navy-800 disabled:opacity-70 text-warm-400 font-bold text-sm transition flex items-center justify-center gap-2">
+            <span id="generateAiSpinner" class="hidden w-4 h-4 border-2 border-warm-400 border-t-transparent rounded-full animate-spin"></span>
+            <span id="generateAiLabel">Generate Quiz Questions</span>
+          </button>
+          <p id="generateAiStatus" class="text-[11px] text-slate-500 min-h-[16px]">Ready. Click once to generate.</p>
         </div>
       </div>
 
@@ -308,7 +312,7 @@
         questions: TOPIC_BANK.slice(0, 4).map((q) => ({ ...q, options: q.options ? [...q.options] : undefined })),
         currentIndex: -1, questionStartedAt: 0, players: {}, answers: {}, timerInterval: null,
         studentId: 'stu_' + Math.random().toString(36).slice(2, 9),
-        studentName: '', hasAnsweredCurrent: false, syncChannel: null
+        studentName: '', hasAnsweredCurrent: false, syncChannel: null, isGenerating: false
       };
 
       if (typeof BroadcastChannel !== 'undefined') {
@@ -354,7 +358,7 @@
 
       function calculateScore(isCorrect, elapsedMs, timeLimitSec) {
         if (!isCorrect) return 0;
-        const totalMs = Math.max(1000, timeLimitSec * 1000);
+        const totalMs = Math.max(1000, (timeLimitSec || 60) * 1000);
         const speedRatio = Math.max(0, 1 - elapsedMs / totalMs);
         return Math.min(10, Math.round(5 + 5 * speedRatio));
       }
@@ -378,9 +382,9 @@
         if (!player || !q) return;
 
         const payload = typeof answerPayload === 'number' ? { optionIndex: answerPayload } : (answerPayload || {});
-        const elapsedMs = Math.max(100, Math.min(q.timeLimit * 1000, (submittedAt || Date.now()) - (state.questionStartedAt || Date.now())));
+        const elapsedMs = Math.max(100, Math.min(60000, (submittedAt || Date.now()) - (state.questionStartedAt || Date.now())));
         const { optionIndex, isCorrect } = evaluateAnswer(q, payload);
-        const awarded = calculateScore(isCorrect, elapsedMs, q.timeLimit);
+        const awarded = calculateScore(isCorrect, elapsedMs, 60);
 
         state.answers[playerId] = { optionIndex, elapsedMs, awardedPoints: awarded, isCorrect };
         player.lastAward = awarded;
@@ -467,7 +471,7 @@
                 question: state.questions[state.currentIndex].question,
                 options: state.questions[state.currentIndex].options || [],
                 tiles: getScrambledTiles(state.questions[state.currentIndex], state.currentIndex),
-                timeLimit: state.questions[state.currentIndex].timeLimit,
+                timeLimit: null,
                 correctIndex: state.status === 'reveal' ? state.questions[state.currentIndex].correctIndex : null,
                 targetAnswer: state.status === 'reveal' ? state.questions[state.currentIndex].targetAnswer : null
               }
@@ -524,23 +528,17 @@
 
       function launchQuestion(indexOverride) {
         if (!state.roomCode) return createRoom();
-        if (state.timerInterval) clearInterval(state.timerInterval);
+        if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
         state.currentIndex = typeof indexOverride === 'number' ? indexOverride : (state.currentIndex < 0 ? 0 : state.currentIndex);
         if (state.currentIndex >= state.questions.length) return showFinalPodium();
         state.status = 'question'; state.answers = {}; state.questionStartedAt = Date.now();
         if (db) db.ref(`rooms/${state.roomCode}/answers`).remove().catch(() => {});
-        let remaining = state.questions[state.currentIndex].timeLimit;
-        if (el('stageTimer')) el('stageTimer').textContent = remaining;
-        state.timerInterval = setInterval(() => {
-          remaining -= 1;
-          if (el('stageTimer')) el('stageTimer').textContent = Math.max(0, remaining);
-          if (remaining <= 0) { clearInterval(state.timerInterval); endAndReveal(); }
-        }, 1000);
+        if (el('stageTimer')) el('stageTimer').textContent = '∞';
         renderStage(); broadcastRoomState();
       }
 
       async function endAndReveal() {
-        if (state.timerInterval) clearInterval(state.timerInterval);
+        if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
         if (db && state.roomCode) {
           try {
             const snap = await db.ref('rooms/' + state.roomCode).get();
@@ -555,8 +553,10 @@
       function nextQuestion() { const nextIdx = state.currentIndex + 1; if (nextIdx >= state.questions.length) showFinalPodium(); else launchQuestion(nextIdx); }
       function showFinalPodium() { state.status = 'podium'; renderStage(); broadcastRoomState(); }
       function resetRoom() {
+        if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
         state.status = state.roomCode ? 'lobby' : 'idle'; state.currentIndex = -1; state.answers = {};
         Object.values(state.players).forEach((p) => { p.score = 0; p.streak = 0; p.totalResponseMs = 0; p.correctCount = 0; p.lastAward = 0; });
+        if (el('stageTimer')) el('stageTimer').textContent = '∞';
         renderHostPlayers(); updateAnsweredBadge(); renderStage(); broadcastRoomState();
       }
 
@@ -599,9 +599,9 @@
           if (!q) return;
           const isReveal = state.status === 'reveal';
           if ((q.type || 'mcq') === 'mcq') {
-            body.innerHTML = `<div class="w-full text-left"><p class="text-xs font-bold text-slate-400 mb-1">Question ${state.currentIndex + 1} of ${state.questions.length}</p><h3 class="font-display font-extrabold text-xl text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, i) => `<div class="eh-answer-card ${SHAPES[i].btnClass} ${isReveal && i !== q.correctIndex ? 'opacity-40' : ''}"><span class="mr-3">${SHAPES[i].symbol}</span><span>${escapeHtml(opt)}</span></div>`).join('')}</div></div>`;
+            body.innerHTML = `<div class="w-full text-left"><p class="text-xs font-bold text-slate-400 mb-1">Question ${state.currentIndex + 1} of ${state.questions.length} &bull; No Time Limit</p><h3 class="font-display font-extrabold text-xl text-navy-950 mb-4">${escapeHtml(q.question)}</h3><div class="eh-answer-grid">${q.options.map((opt, i) => `<div class="eh-answer-card ${SHAPES[i].btnClass} ${isReveal && i !== q.correctIndex ? 'opacity-40' : ''}"><span class="mr-3">${SHAPES[i].symbol}</span><span>${escapeHtml(opt)}</span></div>`).join('')}</div></div>`;
           } else {
-            body.innerHTML = `<div class="w-full text-center"><p class="text-xs font-bold text-slate-400 mb-1">Question ${state.currentIndex + 1} of ${state.questions.length}</p><h3 class="font-display font-extrabold text-xl text-navy-950 mb-4">${escapeHtml(q.question)}</h3>${isReveal ? `<div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 inline-block"><p class="text-xs font-bold text-emerald-700">Correct Answer</p><p class="font-display font-extrabold text-2xl text-emerald-900">${escapeHtml(q.targetAnswer || '')}</p></div>` : `<div class="flex flex-wrap justify-center gap-2">${getScrambledTiles(q, state.currentIndex).map((t) => `<span class="eh-tile cursor-default">${escapeHtml(t.value)}</span>`).join('')}</div>`}</div>`;
+            body.innerHTML = `<div class="w-full text-center"><p class="text-xs font-bold text-slate-400 mb-1">Question ${state.currentIndex + 1} of ${state.questions.length} &bull; No Time Limit</p><h3 class="font-display font-extrabold text-xl text-navy-950 mb-4">${escapeHtml(q.question)}</h3>${isReveal ? `<div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 inline-block"><p class="text-xs font-bold text-emerald-700">Correct Answer</p><p class="font-display font-extrabold text-2xl text-emerald-900">${escapeHtml(q.targetAnswer || '')}</p></div>` : `<div class="flex flex-wrap justify-center gap-2">${getScrambledTiles(q, state.currentIndex).map((t) => `<span class="eh-tile cursor-default">${escapeHtml(t.value)}</span>`).join('')}</div>`}</div>`;
           }
           return;
         }
@@ -616,7 +616,20 @@
         container.innerHTML = state.questions.map((q, idx) => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="font-bold text-slate-500">${(MODE_META[q.type || 'mcq'] || MODE_META.mcq).label}</span><p class="font-bold text-slate-800 mt-0.5">${idx + 1}. ${escapeHtml(q.question)}</p></div>`).join('');
       }
 
+      function setGeneratingUi(active, statusText) {
+        state.isGenerating = active;
+        const btn = el('generateAiBtn');
+        const spinner = el('generateAiSpinner');
+        const label = el('generateAiLabel');
+        const status = el('generateAiStatus');
+        if (btn) btn.disabled = active;
+        if (spinner) spinner.classList.toggle('hidden', !active);
+        if (label) label.textContent = active ? 'Generating...' : 'Generate Quiz Questions';
+        if (status && statusText) status.textContent = statusText;
+      }
+
       async function generateQuestions() {
+        if (state.isGenerating) return;
         const topic = (el('aiTheme').value || 'English').trim();
         const level = el('aiLevel').value;
         const mode = el('aiMode').value;
@@ -625,12 +638,16 @@
         const apiKey = (keyInput?.value || localStorage.getItem('eh101_gemini_key') || '').trim();
         if (apiKey) localStorage.setItem('eh101_gemini_key', apiKey);
 
+        setGeneratingUi(true, apiKey ? `Contacting Gemini for ${count} ${topic} questions...` : 'Building questions from local bank...');
+
         if (apiKey) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 20000);
           try {
             const prompt = [
               `Create ${count} unique English House 101 live quiz questions.`,
               `Topic: ${topic}. CEFR level: ${level}. Mode: ${mode}.`,
-              `Return ONLY a JSON array. Each item must have: type ("mcq" | "jumbled_word" | "jumbled_sentence" | "type_in"), question (string), timeLimit (number 20-40).`,
+              `Return ONLY a JSON array. Each item must have: type ("mcq" | "jumbled_word" | "jumbled_sentence" | "type_in"), question (string).`,
               `For "mcq": include options (array of 4 strings) and correctIndex (0-3).`,
               `For "jumbled_word", "jumbled_sentence", "type_in": include targetAnswer (string).`
             ].join(' ');
@@ -638,11 +655,13 @@
             const res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
                 generationConfig: { responseMimeType: 'application/json' }
               })
             });
+            clearTimeout(timeoutId);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
@@ -653,14 +672,17 @@
                 options: Array.isArray(q.options) ? q.options.slice(0, 4) : undefined,
                 correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : 0,
                 targetAnswer: q.targetAnswer ? String(q.targetAnswer) : undefined,
-                timeLimit: Number(q.timeLimit) || 25
+                timeLimit: null
               }));
               renderQuestionsList();
+              setGeneratingUi(false, `Done: ${state.questions.length} AI questions ready.`);
               showToast(`Generated ${state.questions.length} AI questions.`, 'success');
               return;
             }
           } catch (err) {
-            showToast(`AI failed (${err.message}); using local bank fallback.`, 'warning');
+            clearTimeout(timeoutId);
+            const reason = err.name === 'AbortError' ? 'timed out after 20s' : err.message;
+            showToast(`AI ${reason}; using local bank fallback.`, 'warning');
           }
         }
 
@@ -676,12 +698,13 @@
           for (const q of shuffled) {
             if (picked.length >= count) break;
             const key = q.question + '|' + (q.targetAnswer || '');
-            if (!seen.has(key)) { seen.add(key); picked.push({ ...q, options: q.options ? [...q.options] : undefined }); }
+            if (!seen.has(key)) { seen.add(key); picked.push({ ...q, options: q.options ? [...q.options] : undefined, timeLimit: null }); }
           }
           if (picked.length >= count) break;
         }
         state.questions = picked;
         renderQuestionsList();
+        setGeneratingUi(false, `Done: ${picked.length} bank questions ready.`);
         showToast(`Loaded ${picked.length} bank questions (add Gemini key for AI).`, 'info');
       }
 
