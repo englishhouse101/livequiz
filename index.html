@@ -9,8 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script>
-    // Optional Firebase Realtime Database config (leave disabled or configure for cross-device sync)
-    window.EH101_FIREBASE_CONFIG = null;
+    // Firebase Realtime Database config for live rooms and saved question sets
+    window.EH101_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCQ1LvOo6fnBsRacV3Pa2doD497LoS91Q0",
+      authDomain: "eh101-livequiz.firebaseapp.com",
+      databaseURL: "https://eh101-livequiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "eh101-livequiz",
+      storageBucket: "eh101-livequiz.firebasestorage.app",
+      messagingSenderId: "1092056380661",
+      appId: "1:1092056380661:web:f0dd1036b0168a301001bc"
+    };
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -736,7 +744,41 @@
         });
       }
 
-      // Saved Question Sets Library (in-memory for current session)
+      // Saved Question Sets Library (persisted in Firebase /savedSets + localStorage backup)
+      const SAVED_SETS_STORAGE_KEY = 'eh101_saved_sets_v1';
+
+      function persistSavedSetsLocal() {
+        try {
+          localStorage.setItem(SAVED_SETS_STORAGE_KEY, JSON.stringify(state.savedSets));
+        } catch (err) {}
+      }
+
+      function loadSavedSetsLocal() {
+        try {
+          const raw = localStorage.getItem(SAVED_SETS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.savedSets = parsed;
+          }
+        } catch (err) {}
+      }
+
+      function attachSavedSetsFirebaseListener() {
+        if (!db) return;
+        db.ref('savedSets').on('value', (snap) => {
+          const val = snap.val();
+          if (!val) {
+            state.savedSets = [];
+          } else {
+            state.savedSets = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          }
+          persistSavedSetsLocal();
+          renderSavedSets();
+        }, () => {
+          // Keep local backup if database read fails
+        });
+      }
+
       function renderSavedSets() {
         const container = el('savedSetsList');
         const badge = el('savedSetsCountBadge');
@@ -784,6 +826,10 @@
           btn.onclick = () => {
             const idx = Number(btn.dataset.delSet);
             const removed = state.savedSets.splice(idx, 1)[0];
+            persistSavedSetsLocal();
+            if (db && removed && removed.id) {
+              db.ref('savedSets/' + removed.id).remove().catch(() => {});
+            }
             renderSavedSets();
             if (removed) showToast(`Deleted "${removed.name}".`, 'info');
           };
@@ -1193,12 +1239,20 @@ Answers
         if (questionsToSave.length === 0) {
           return showToast(`No ready questions found in ${sourceLabel}.`, 'warning');
         }
-        state.savedSets.unshift({
+        const newSet = {
           id: 'set_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name,
           sourceLabel,
+          createdAt: Date.now(),
           questions: questionsToSave
-        });
+        };
+        state.savedSets.unshift(newSet);
+        persistSavedSetsLocal();
+        if (db) {
+          db.ref('savedSets/' + newSet.id).set(newSet).catch(() => {
+            showToast('Saved locally (cloud sync failed).', 'warning');
+          });
+        }
         el('saveSetNameInput').value = '';
         renderSavedSets();
         showToast(`Saved "${name}" (${questionsToSave.length} questions).`, 'success');
@@ -1325,6 +1379,8 @@ Answers
       el('studentJoinBtn').onclick = studentJoinGame;
 
       const joinCode = new URLSearchParams(window.location.search).get('join');
+      loadSavedSetsLocal();
+      attachSavedSetsFirebaseListener();
       renderQuestionsList(); renderSavedSets(); renderHostPlayers(); renderStage(); updateAllReadyBadges();
       if (joinCode) switchMode('student', joinCode); else switchMode('host');
     })();
